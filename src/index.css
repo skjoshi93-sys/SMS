@@ -1,0 +1,2958 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Tiro+Devanagari+Hindi:ital,wght@0,400;1,400&family=Noto+Sans+Devanagari:wght@300;400;500;600;700;800;900&family=Rozha+One&display=swap');
+@import "tailwindcss";
+
+@variant dark (.dark &);
+
+@theme {
+  --font-sans: "Poppins", "Noto Sans Devanagari", "Devanagari Sangam MN", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Tiro Devanagari Hindi", "Noto Sans Devanagari", "Poppins", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --font-hindi-unified: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+  --font-hindi-tc: 'Tiro Devanagari Hindi', 'Noto Sans Devanagari', 'Poppins', sans-serif;
+}
+
+/* Default Unicode Poppins Hindi Devanagari font for all Hindi text across the entire application */
+.font-hindi,
+.font-devanagari,
+.hindi-text,
+[lang="hi"] {
+  font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif !important;
+  font-feature-settings: "liga" 1, "dlig" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* Professional Excel-Style Grid Table Borders & Global Vernacular Devanagari Typography for all student data tables */
+.excel-grid-table,
+table.excel-table,
+.student-data-table,
+.student-stats-table,
+.category-stats-table,
+.ledger-book-table,
+.ledger-book-card table {
+  border-collapse: collapse !important;
+  font-family: 'Tiro Devanagari Hindi', 'Noto Sans Devanagari', 'Poppins', sans-serif !important;
+  font-feature-settings: "liga" 1, "dlig" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* Explicit Exclusion for OCR Batch Review & Manual Registration Form Layouts */
+#ai-register-ocr-container,
+#ai-register-ocr-container input,
+#ai-register-ocr-container select,
+#ai-register-ocr-container textarea,
+#ai-register-ocr-container button,
+.ocr-scan-wrapper,
+.ocr-scan-wrapper input,
+.ocr-scan-wrapper select,
+.ocr-scan-wrapper textarea,
+.ocr-scan-wrapper button,
+#register-student-container,
+#register-student-container input,
+#register-student-container select,
+#register-student-container textarea,
+#register-student-container button,
+.register-student-form,
+.register-student-form input,
+.register-student-form select,
+.register-student-form textarea,
+.register-student-form button {
+  font-family: 'Poppins', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif !important;
+}
+
+.excel-grid-table th,
+.excel-grid-table td,
+table.excel-table th,
+table.excel-table td {
+  border: 1px solid #cbd5e1 !important; /* border-slate-300 */
+}
+
+.dark .excel-grid-table th,
+.dark .excel-grid-table td,
+.dark table.excel-table th,
+.dark table.excel-table td {
+  border-color: #334155 !important; /* dark:border-slate-700 */
+}
+
+
+/* TC (Transfer Certificate) Fast Web Font Stack (Tiro Devanagari Hindi / Noto Sans Devanagari / Poppins) */
+.font-kokila,
+.font-tc-hindi,
+.tc-single-sheet,
+.tc-single-sheet * {
+  font-family: 'Tiro Devanagari Hindi', 'Noto Sans Devanagari', 'Poppins', sans-serif !important;
+  font-feature-settings: "liga" 1, "dlig" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* Neon Light Logo Effect for Login Screen */
+@keyframes neonGlowPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 12px rgba(59, 130, 246, 0.85)) drop-shadow(0 0 30px rgba(99, 102, 241, 0.7)) drop-shadow(0 0 55px rgba(168, 85, 247, 0.5));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 50px rgba(99, 102, 241, 0.9)) drop-shadow(0 0 80px rgba(168, 85, 247, 0.8));
+    transform: scale(1.04);
+  }
+}
+
+@keyframes neonBorderBlink {
+  0%, 100% {
+    border-color: rgba(96, 165, 250, 0.9);
+    box-shadow: 0 0 25px rgba(59, 130, 246, 0.75), inset 0 0 15px rgba(59, 130, 246, 0.4);
+  }
+  50% {
+    border-color: rgba(167, 139, 250, 0.95);
+    box-shadow: 0 0 40px rgba(147, 51, 234, 0.9), inset 0 0 25px rgba(147, 51, 234, 0.6);
+  }
+}
+
+.neon-logo-glow {
+  animation: neonGlowPulse 2.8s ease-in-out infinite;
+}
+
+.neon-logo-ring {
+  animation: neonBorderBlink 2.5s ease-in-out infinite;
+}
+
+@keyframes cometScannerSweep {
+  0% {
+    transform: translateX(-95%);
+    opacity: 0.75;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(365%);
+    opacity: 0.6;
+  }
+}
+
+.comet-scanner-beam {
+  animation: cometScannerSweep 2s cubic-bezier(0.4, 0, 0.25, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* Screen hidden style for print register area */
+#register-print-area {
+  display: none;
+}
+
+/* Print CSS setup for Transfer Certificates and Database Register */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0mm !important;
+  }
+
+  body.print-landscape-mode {
+    background: #ffffff !important;
+  }
+
+  /* Force pure white background and reset root layout */
+  html, 
+  body, 
+  #root, 
+  #root > div,
+  main,
+  main > div,
+  .min-h-screen {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    position: static !important;
+    display: block !important;
+    float: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide app sidebar navigation, header bars, buttons, forms, popups, and dark neon background canvas */
+  aside, 
+  header, 
+  nav, 
+  footer, 
+  button, 
+  input,
+  select,
+  textarea,
+  canvas,
+  .no-print,
+  .tc-modal-header, 
+  .tc-modal-left-pane, 
+  .tc-modal-footer,
+  .toast-alert {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  body > div:not(#root) {
+    display: none !important;
+  }
+
+  /* Hide non-print main workspace children (like tabs, headers, directory tables) when TC, Register, or Scholar Page is printing */
+  main > header,
+  main > div > *:not(#tc-modal-overlay):not(#register-preview-modal-overlay):not(#register-print-area):not(#student-profile-modal-overlay):not(:has(#income-tax-print-area)) {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  /* Reset layout containers so they don't apply dark backgrounds, flex constraints, or fixed backdrop overlays */
+  #tc-modal-overlay, 
+  #tc-modal-container, 
+  .tc-modal-body, 
+  .tc-modal-right-pane,
+  .tc-preview-scale-outer,
+  .tc-preview-scale-inner {
+    display: block !important;
+    position: static !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    transform: none !important;
+    animation: none !important;
+    overflow: visible !important;
+    visibility: visible !important;
+    gap: 0 !important;
+  }
+
+  /* TC Print Area styling - exactly A4 portrait sheet */
+  #tc-print-area {
+    visibility: visible !important;
+    display: block !important;
+    position: relative !important;
+    width: 210mm !important;
+    max-width: 210mm !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    transform: none !important;
+    gap: 0 !important;
+    z-index: 999999 !important;
+    overflow: visible !important;
+  }
+
+  #tc-print-area > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  #tc-print-area, 
+  #tc-print-area * {
+    visibility: visible !important;
+    font-family: 'Tiro Devanagari Hindi', 'Noto Sans Devanagari', 'Poppins', sans-serif !important;
+    font-feature-settings: "liga" 1, "dlig" 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Register Print Area & Interactive Modal Preview styling */
+  #register-preview-modal-overlay {
+    visibility: visible !important;
+    display: block !important;
+    position: static !important;
+    width: 297mm !important;
+    max-width: 297mm !important;
+    min-width: 297mm !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  #register-preview-modal-overlay > div {
+    display: block !important;
+    position: static !important;
+    width: 297mm !important;
+    max-width: 297mm !important;
+    min-width: 297mm !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #register-preview-sheets-container {
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    display: block !important;
+    width: 297mm !important;
+    max-width: 297mm !important;
+    min-width: 297mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    gap: 0 !important;
+  }
+
+  .register-preview-page-sheet {
+    visibility: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+    width: 297mm !important;
+    max-width: 297mm !important;
+    min-width: 297mm !important;
+    height: 195mm !important;
+    max-height: 195mm !important;
+    min-height: 195mm !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 auto !important;
+    padding: 4mm 6mm !important;
+    page-break-before: auto !important;
+    break-before: auto !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif !important;
+  }
+
+  .register-preview-page-sheet:first-child,
+  .register-preview-page-sheet:first-of-type {
+    page-break-before: avoid !important;
+    break-before: avoid !important;
+  }
+
+  .register-preview-page-sheet:last-child,
+  .register-preview-page-sheet:last-of-type {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    margin-bottom: 0 !important;
+  }
+
+  .register-preview-page-sheet * {
+    visibility: visible !important;
+    color: #000000 !important;
+    font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif !important;
+  }
+
+  /* Full A4 sheet layout for TC: 210mm x 296.5mm with 12mm margin & Extra Thick Double Border (6px outer / 4px gap / 3px inner) */
+  .tc-single-sheet {
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    width: 210mm !important;
+    max-width: 210mm !important;
+    min-width: 210mm !important;
+    height: 296.5mm !important;
+    min-height: 296.5mm !important;
+    max-height: 296.5mm !important;
+    margin: 0 auto !important;
+    padding: 12mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-sizing: border-box !important;
+    font-size: 15px !important;
+    line-height: 1.65 !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    overflow: hidden !important;
+  }
+
+  .tc-outer-frame {
+    width: 100% !important;
+    height: 100% !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    border: 6px solid #000000 !important;
+    padding: 4px !important;
+    box-sizing: border-box !important;
+    background: #ffffff !important;
+  }
+
+  .tc-inner-frame {
+    width: 100% !important;
+    height: 100% !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    position: relative !important;
+    border: 3px solid #000000 !important;
+    padding: 6.5mm 8mm !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    background: #ffffff !important;
+  }
+
+  /* First sheet starts cleanly on Page 1 without page breaks */
+  .tc-single-sheet:first-child,
+  .tc-single-sheet:first-of-type {
+    page-break-before: avoid !important;
+    break-before: avoid !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  /* Subsequent sheets start cleanly on new pages */
+  .tc-single-sheet:not(:first-child) {
+    page-break-before: page !important;
+    break-before: page !important;
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  /* Strictly prevent extra blank trailing page after the last sheet or single sheet */
+  .tc-single-sheet:last-child,
+  .tc-single-sheet:last-of-type,
+  .tc-single-sheet:only-child {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    margin-bottom: 0 !important;
+  }
+
+  .tc-content-layer {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    position: relative !important;
+    z-index: 10 !important;
+  }
+
+  /* Main Paragraph Matter */
+  .tc-main-body-text,
+  .tc-main-body-text p {
+    font-size: 18.5px !important;
+    line-height: 1.82 !important;
+    font-weight: 500 !important;
+    color: #000000 !important;
+    margin-top: 2px !important;
+    margin-bottom: 2px !important;
+  }
+
+  /* Charitra Praman Patr Section */
+  .tc-charitra-text {
+    font-size: 18.5px !important;
+    line-height: 1.82 !important;
+    font-weight: 500 !important;
+    color: #000000 !important;
+    margin-top: 3px !important;
+    margin-bottom: 2px !important;
+  }
+
+  /* Footer Signatures */
+  .tc-footer-signatures {
+    margin-top: auto !important;
+    padding-top: 4px !important;
+    padding-bottom: 1px !important;
+    align-items: flex-end !important;
+    font-size: 15px !important;
+    line-height: 1.35 !important;
+  }
+
+  .tc-footer-signatures p {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    line-height: 1.3 !important;
+  }
+
+  .tc-single-sheet h2 {
+    font-size: 19px !important;
+    line-height: 1.25 !important;
+    font-weight: 900 !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+  }
+
+  .tc-single-sheet h3 {
+    font-size: 20.5px !important;
+    line-height: 1.2 !important;
+    font-weight: 900 !important;
+  }
+
+  .tc-watermark-bg {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
+
+  .tc-watermark-img {
+    width: 72% !important;
+    height: 72% !important;
+    max-width: 72% !important;
+    max-height: 72% !important;
+    object-fit: contain !important;
+    opacity: 0.10 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+/* ==========================================================================
+   TASK 2: CUSTOM THIN SUBTLE GLOWING SCROLLBARS (4PX PROFILE & SPECULAR SHEEN)
+   ========================================================================== */
+
+/* Global ultra-thin 4px width/height scrolling profile */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+*:hover {
+  scrollbar-color: rgba(99, 102, 241, 0.4) transparent;
+}
+
+.dark *:hover {
+  scrollbar-color: rgba(129, 140, 248, 0.4) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 4px !important;
+  height: 4px !important;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent !important;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px !important;
+  transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Translucent skin hidden by default, glows into active view on cursor hover */
+*:hover::-webkit-scrollbar-thumb,
+body:hover::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.35);
+  box-shadow: 0 0 6px rgba(99, 102, 241, 0.5), inset 0 0 2px rgba(255, 255, 255, 0.4);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.75) !important;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.9), inset 0 0 4px rgba(255, 255, 255, 0.6) !important;
+}
+
+.dark *:hover::-webkit-scrollbar-thumb,
+.dark body:hover::-webkit-scrollbar-thumb {
+  background: rgba(129, 140, 248, 0.4);
+  box-shadow: 0 0 8px rgba(129, 140, 248, 0.65), inset 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(129, 140, 248, 0.85) !important;
+  box-shadow: 0 0 12px rgba(129, 140, 248, 0.95), inset 0 0 4px rgba(255, 255, 255, 0.6) !important;
+}
+
+/* Container-targeted Micro-HUD Glowing Scrollbars */
+.thin-glowing-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.thin-glowing-scrollbar:hover {
+  scrollbar-color: rgba(99, 102, 241, 0.5) transparent;
+}
+.thin-glowing-scrollbar::-webkit-scrollbar {
+  width: 4px !important;
+  height: 4px !important;
+}
+.thin-glowing-scrollbar::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+.thin-glowing-scrollbar::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px !important;
+}
+.thin-glowing-scrollbar:hover::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.45);
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.7);
+}
+.thin-glowing-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.85) !important;
+  box-shadow: 0 0 12px rgba(99, 102, 241, 1) !important;
+}
+
+/* Theme Emerald Variant */
+.thin-glowing-scrollbar-emerald {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.thin-glowing-scrollbar-emerald:hover {
+  scrollbar-color: rgba(16, 185, 129, 0.5) transparent;
+}
+.thin-glowing-scrollbar-emerald::-webkit-scrollbar {
+  width: 4px !important;
+  height: 4px !important;
+}
+.thin-glowing-scrollbar-emerald::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+.thin-glowing-scrollbar-emerald::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px !important;
+}
+.thin-glowing-scrollbar-emerald:hover::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.45);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+}
+.thin-glowing-scrollbar-emerald::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.85) !important;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 1) !important;
+}
+
+/* Theme Blue Variant */
+.thin-glowing-scrollbar-blue {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.thin-glowing-scrollbar-blue:hover {
+  scrollbar-color: rgba(59, 130, 246, 0.5) transparent;
+}
+.thin-glowing-scrollbar-blue::-webkit-scrollbar {
+  width: 4px !important;
+  height: 4px !important;
+}
+.thin-glowing-scrollbar-blue::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+.thin-glowing-scrollbar-blue::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px !important;
+}
+.thin-glowing-scrollbar-blue:hover::-webkit-scrollbar-thumb {
+  background: rgba(59, 130, 246, 0.45);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.7);
+}
+.thin-glowing-scrollbar-blue::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 130, 246, 0.85) !important;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 1) !important;
+}
+
+/* Native horizontal scrollbar utility with fluid overflow navigation */
+.scrollbar-none {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.scrollbar-none::-webkit-scrollbar {
+  height: 4px !important;
+}
+.scrollbar-none::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+.scrollbar-none::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 9999px;
+}
+.scrollbar-none:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+}
+.scrollbar-none::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+
+/* Base custom styles to support high-fidelity Material 3 design */
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Micro-transition utility classes */
+.smooth-transition {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Animated neon backgrounds */
+@keyframes neon-flow {
+  0% {
+    stroke-dashoffset: 1000;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes neon-pulse {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(1);
+    filter: blur(80px) saturate(1.2);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.15);
+    filter: blur(100px) saturate(1.6);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(180deg);
+  }
+}
+
+@keyframes laser-sweep {
+  0% {
+    transform: translateX(-100%) rotate(45deg);
+  }
+  100% {
+    transform: translateX(200%) rotate(45deg);
+  }
+}
+
+.animate-neon-flow {
+  stroke-dasharray: 100, 30;
+  animation: neon-flow 25s linear infinite;
+}
+
+.animate-neon-flow-fast {
+  stroke-dasharray: 40, 15;
+  animation: neon-flow 12s linear infinite;
+}
+
+.animate-neon-pulse-1 {
+  animation: neon-pulse 10s ease-in-out infinite;
+}
+
+.animate-neon-pulse-2 {
+  animation: neon-pulse 15s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float-slow 20s ease-in-out infinite;
+}
+
+.animate-laser-sweep {
+  animation: laser-sweep 4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Neon border glowing styles */
+.neon-border-blue {
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.2), inset 0 0 10px rgba(59, 130, 246, 0.05);
+}
+
+.neon-border-purple {
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.2), inset 0 0 10px rgba(168, 85, 247, 0.05);
+}
+
+.neon-border-emerald {
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.2), inset 0 0 10px rgba(16, 185, 129, 0.05);
+}
+
+/* Fluid sliding neon waves at top and bottom */
+@keyframes wave-slide-slow {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes wave-slide-mid {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes wave-slide-fast {
+  0% {
+    transform: translateX(-15%);
+  }
+  100% {
+    transform: translateX(-65%);
+  }
+}
+
+.animate-wave-slow {
+  animation: wave-slide-slow 35s linear infinite;
+}
+
+.animate-wave-mid {
+  animation: wave-slide-mid 25s linear infinite;
+}
+
+.animate-wave-fast {
+  animation: wave-slide-fast 18s linear infinite;
+}
+
+
+
+/* ==========================================================================
+   CLEAN 2D DESIGN SYSTEM & UI ELEVATION TOKENS
+   ========================================================================== */
+
+:root {
+  /* Level 1: Ambient Base Surface */
+  --shadow-ambient-l1: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.05);
+  
+  /* Level 2: Primary Surfaces (Cards, Tables, Panels) */
+  --shadow-surface-3d: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-surface-3d-hover: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+
+  /* Level 3: Floating Dimensional Elements & Modals */
+  --shadow-floating-3d: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+
+  /* Clean Form Fields */
+  --shadow-recessed-input: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+}
+
+.dark {
+  --shadow-ambient-l1: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px -1px rgba(0, 0, 0, 0.2);
+
+  --shadow-surface-3d: 0 1px 3px 0 rgba(0, 0, 0, 0.35), 0 1px 2px -1px rgba(0, 0, 0, 0.25);
+  --shadow-surface-3d-hover: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+
+  --shadow-floating-3d: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+
+  --shadow-recessed-input: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ==========================================================================
+   CLEAN 2D SURFACE & CONTAINER CLASSES
+   ========================================================================== */
+
+/* Level 1: Canvas Base */
+.depth-canvas-3d {
+  background-color: #f8fafc;
+}
+
+.dark .depth-canvas-3d {
+  background-color: #030712;
+}
+
+/* Material 3 Primary Surfaces (Cards, Tables, Shelves, Containers) */
+.surface-3d {
+  background: #ffffff;
+  box-shadow: 0 2px 12px rgba(30, 58, 138, 0.04);
+  border: 1px solid #dbe4f3;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.dark .surface-3d {
+  background: #14171f;
+  box-shadow: none;
+  border: 1px solid #252b38;
+}
+
+.surface-3d-interactive {
+  background: #f3f7fd;
+  box-shadow: none;
+  border: 1px solid #dde6f5;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.surface-3d-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px -4px rgba(11, 87, 208, 0.1);
+  border-color: rgba(11, 87, 208, 0.45);
+}
+
+.dark .surface-3d-interactive {
+  background: #1b202b;
+  box-shadow: none;
+  border: 1px solid #293040;
+}
+
+.dark .surface-3d-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+  border-color: rgba(168, 199, 250, 0.45);
+}
+
+/* Level 3: Floating Modals & Drawers */
+.modal-3d {
+  box-shadow: var(--shadow-floating-3d);
+  border: 1px solid #dbe4f3;
+}
+
+.dark .modal-3d {
+  border: 1px solid #293040;
+}
+
+/* Clean Material 3 Form Inputs */
+.input-3d {
+  box-shadow: none;
+  border: 1px solid #c9d6ec;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-3d:focus {
+  border-color: #0b57d0;
+  box-shadow: 0 0 0 3px rgba(11, 87, 208, 0.14);
+  outline: none;
+}
+
+.dark .input-3d {
+  border: 1px solid #333c4f;
+}
+
+.dark .input-3d:focus {
+  border-color: #a8c7fa;
+  box-shadow: 0 0 0 3px rgba(168, 199, 250, 0.2);
+}
+
+/* ==========================================================================
+   MATERIAL 3 BUTTON SYSTEM
+   ========================================================================== */
+
+.btn-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  border-radius: 9999px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+/* Material 3 Filled Primary Button */
+.btn-3d-primary {
+  background-color: #0b57d0;
+  color: #ffffff;
+  border: 1px solid #0b57d0;
+  box-shadow: none;
+}
+
+.btn-3d-primary:hover {
+  background-color: #0842a0;
+  box-shadow: 0 2px 6px rgba(11, 87, 208, 0.25);
+}
+
+.btn-3d-primary:active {
+  transform: scale(0.98);
+}
+
+/* Material 3 Success Button (Teal / Emerald) */
+.btn-3d-success {
+  background-color: #00897b;
+  color: #ffffff;
+  border: 1px solid #00796b;
+  box-shadow: none;
+}
+
+.btn-3d-success:hover {
+  background-color: #00796b;
+  box-shadow: 0 2px 6px rgba(0, 137, 123, 0.25);
+}
+
+.btn-3d-success:active {
+  transform: scale(0.98);
+}
+
+/* Material 3 Danger Button */
+.btn-3d-danger {
+  background-color: #d93025;
+  color: #ffffff;
+  border: 1px solid #c5221f;
+  box-shadow: none;
+}
+
+.btn-3d-danger:hover {
+  background-color: #c5221f;
+  box-shadow: 0 2px 6px rgba(217, 48, 37, 0.25);
+}
+
+.btn-3d-danger:active {
+  transform: scale(0.98);
+}
+
+/* Material 3 Tonal Secondary Button */
+.btn-3d-secondary {
+  background-color: #e2ebf8;
+  color: #041e49;
+  border: 1px solid #d0dcf0;
+  box-shadow: none;
+}
+
+.btn-3d-secondary:hover {
+  background-color: #d3e3fd;
+  border-color: #b7cef4;
+}
+
+.btn-3d-secondary:active {
+  transform: scale(0.98);
+}
+
+.dark .btn-3d-secondary {
+  background-color: #252c3d;
+  color: #e2e8f0;
+  border: 1px solid #353f56;
+  box-shadow: none;
+}
+
+.dark .btn-3d-secondary:hover {
+  background-color: #2f384d;
+  border-color: #465370;
+}
+
+.dark .btn-3d-secondary:active {
+  transform: scale(0.98);
+}
+
+/* ==========================================================================
+   MATERIAL 3 TONAL ICON BOXES & STAT CARDS
+   ========================================================================== */
+
+.icon-box-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  box-shadow: none;
+  transition: transform 0.2s ease;
+}
+
+.icon-box-3d:hover {
+  transform: scale(1.03);
+}
+
+.dark .icon-box-3d {
+  box-shadow: none;
+}
+
+/* Material 3 Tonal Stat Card */
+.stat-card-3d {
+  background-color: #f3f7fd;
+  border: 1px solid #dde6f5;
+  box-shadow: none;
+  border-radius: 1.375rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.stat-card-3d:hover {
+  background-color: #ebf2fc;
+  border-color: rgba(11, 87, 208, 0.45);
+}
+
+.dark .stat-card-3d {
+  background-color: #1b202b;
+  border: 1px solid #293040;
+}
+
+.dark .stat-card-3d:hover {
+  background-color: #222836;
+  border-color: rgba(168, 199, 250, 0.45);
+}
+
+/* Material 3 Navigation Tab Active Pill */
+.nav-tab-3d-active {
+  background-color: #0b57d0;
+  color: #ffffff !important;
+  border: 1px solid #0842a0;
+  box-shadow: 0 2px 6px rgba(11, 87, 208, 0.22);
+}
+
+.dark .nav-tab-3d-active {
+  background-color: #0b57d0;
+  color: #ffffff !important;
+  border: 1px solid #4c8df6;
+  box-shadow: 0 2px 8px rgba(11, 87, 208, 0.35);
+}
+
+/* 2D Table Header Shelf */
+.table-header-3d {
+  background-color: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.dark .table-header-3d {
+  background-color: #0f172a;
+  border-bottom: 1px solid #334155;
+}
+
+/* 2D Chip Badge */
+.chip-3d {
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+}
+
+.dark .chip-3d {
+  border: 1px solid rgba(51, 65, 85, 0.6);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Purge active/focus click background box from school logo header */
+.header-branding-clean,
+.header-branding-clean:hover,
+.header-branding-clean:focus,
+.header-branding-clean:active,
+.header-branding-clean:focus-visible,
+.header-branding-clean:focus-within {
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  border: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* ==========================================================================
+   GOOGLE AI STUDIO 4-COLOR NEON 3D SEARCH BOX & SEARCH GLASS ANIMATION
+   ========================================================================== */
+
+@keyframes googleNeonConicSpin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes googleNeonDiscSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 3D Outer Ambient Neon Glow Layer behind every search box */
+.google-neon-outer-halo {
+  position: relative;
+  isolation: isolate;
+}
+
+.google-neon-outer-blur {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(4px);
+  opacity: 0.42;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.dark .google-neon-outer-blur {
+  opacity: 0.5;
+  filter: blur(5px);
+}
+
+.google-neon-outer-halo:hover .google-neon-outer-blur,
+.google-neon-outer-halo.is-focused .google-neon-outer-blur {
+  opacity: 0.72;
+  filter: blur(5px);
+}
+
+.dark .google-neon-outer-halo:hover .google-neon-outer-blur,
+.dark .google-neon-outer-halo.is-focused .google-neon-outer-blur {
+  opacity: 0.8;
+  filter: blur(6px);
+}
+
+/* Crisp 3D Perimeter Neon Border Layer */
+.google-neon-border-track {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.dark .google-neon-border-track {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.google-neon-conic-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 600%;
+  aspect-ratio: 1 / 1;
+  min-width: 1200px;
+  min-height: 1200px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 72deg,
+    rgba(52, 168, 83, 0) 74deg,
+    #34A853 92deg 136deg,
+    #FBBC05 152deg 196deg,
+    #EA4335 212deg 258deg,
+    #4285F4 274deg 326deg,
+    #38BDF8 338deg 345deg,
+    #FFFFFF 351deg 356deg,
+    transparent 360deg
+  );
+  animation: googleNeonConicSpin 5.5s linear infinite;
+  will-change: transform;
+}
+
+/* Search Glass Neon 3D Disc & Multi-color Ring */
+.google-neon-glass-halo {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 72deg,
+    rgba(52, 168, 83, 0) 74deg,
+    #34A853 92deg 136deg,
+    #FBBC05 152deg 196deg,
+    #EA4335 212deg 258deg,
+    #4285F4 274deg 326deg,
+    #38BDF8 338deg 345deg,
+    #FFFFFF 351deg 356deg,
+    transparent 360deg
+  );
+  animation: googleNeonDiscSpin 5.5s linear infinite;
+  will-change: transform;
+}
+
+/* Shape-Exact Transparent Logo Outside Google Neon Border & Ambient Halo (No Circle Border, Strictly Outside Logo) */
+.google-neon-logo-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 170%;
+  height: 170%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 64deg,
+    rgba(52, 168, 83, 0) 68deg,
+    #34A853 88deg 134deg,
+    #FBBC05 150deg 196deg,
+    #EA4335 212deg 258deg,
+    #4285F4 274deg 326deg,
+    #38BDF8 338deg 346deg,
+    #FFFFFF 351deg 356deg,
+    transparent 360deg
+  );
+  animation: googleNeonConicSpin 5.5s linear infinite;
+  will-change: transform;
+}
+
+.google-neon-logo-aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.68;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  mask-mode: alpha;
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+
+.group:hover .google-neon-logo-aura {
+  opacity: 0.92;
+}
+
+.google-neon-logo-outline {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.96;
+  background: rgba(66, 133, 244, 0.14);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  mask-mode: alpha;
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+
+.group:hover .google-neon-logo-outline {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   FLIGHT PROGRESS BAR: REALISTIC JET + BILLOWING SMOKE TRAIL ANIMATIONS
+   ========================================================================== */
+
+@keyframes flightJetCruising {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-1.2px) rotate(0.8deg);
+  }
+}
+
+@keyframes flightSmokePuffBack {
+  0% {
+    transform: translate(0px, 0px) scale(0.42);
+    opacity: 0.92;
+  }
+  45% {
+    transform: translate(-13px, -1.6px) scale(0.95);
+    opacity: 0.62;
+  }
+  100% {
+    transform: translate(-29px, -3.5px) scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes flightSmokePuffLower {
+  0% {
+    transform: translate(0px, 0.5px) scale(0.38);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate(-11px, 1.8px) scale(0.9);
+    opacity: 0.52;
+  }
+  100% {
+    transform: translate(-26px, 3px) scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes flightAfterburnerPulse {
+  0%, 100% {
+    transform: scaleX(0.92);
+    opacity: 0.82;
+  }
+  50% {
+    transform: scaleX(1.18);
+    opacity: 1;
+  }
+}
+
+.flight-jet-cruise {
+  animation: flightJetCruising 1.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.flight-smoke-puff-1 {
+  animation: flightSmokePuffBack 0.95s cubic-bezier(0.2, 0.65, 0.4, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.flight-smoke-puff-2 {
+  animation: flightSmokePuffLower 0.95s cubic-bezier(0.2, 0.65, 0.4, 1) infinite 0.31s;
+  will-change: transform, opacity;
+}
+
+.flight-smoke-puff-3 {
+  animation: flightSmokePuffBack 0.95s cubic-bezier(0.2, 0.65, 0.4, 1) infinite 0.62s;
+  will-change: transform, opacity;
+}
+
+.flight-afterburner {
+  transform-origin: right center;
+  animation: flightAfterburnerPulse 0.42s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .google-neon-conic-spinner,
+  .google-neon-logo-spinner,
+  .google-neon-glass-halo,
+  .flight-jet-cruise,
+  .flight-smoke-puff-1,
+  .flight-smoke-puff-2,
+  .flight-smoke-puff-3,
+  .flight-afterburner {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   PART 1: NUMERIC CAPTCHA EXACT REFERENCE MULTI-STAGE SUCCESS ANIMATION
+   ========================================================================== */
+
+@keyframes captchaOrbitRotateKeyframe {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes captchaCardTilt0 {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(14deg); }
+  50% { transform: rotate(-8deg); }
+  75% { transform: rotate(12deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes captchaCardTilt1 {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-12deg); }
+  50% { transform: rotate(14deg); }
+  75% { transform: rotate(-10deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes captchaCardTilt2 {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(10deg); }
+  50% { transform: rotate(-14deg); }
+  75% { transform: rotate(8deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes captchaCardTilt3 {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg); }
+  50% { transform: rotate(10deg); }
+  75% { transform: rotate(-12deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes compactSquareSpin {
+  0% {
+    transform: scale(0.4) rotate(0deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.15) rotate(45deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(90deg);
+    opacity: 1;
+  }
+}
+
+@keyframes successSquarePop {
+  0% {
+    transform: scale(0.32);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes nestedSquareRing1 {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+}
+
+@keyframes nestedSquareRing2 {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+}
+
+@keyframes nestedSquareRing3 {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  70% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.22;
+  }
+}
+
+@keyframes particleFloatGlow {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate(var(--p-tx, 3px), var(--p-ty, -4px)) scale(1.3);
+    opacity: 0.95;
+  }
+}
+
+@keyframes checkmarkDraw {
+  0% {
+    stroke-dashoffset: 24;
+    transform: scale(0.65);
+    opacity: 0;
+  }
+  65% {
+    stroke-dashoffset: 0;
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes captchaShakeError {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.captcha-orbit-spinning {
+  animation: captchaOrbitRotateKeyframe 0.65s linear infinite;
+}
+
+.captcha-card-tilt-0 {
+  animation: captchaCardTilt0 0.65s ease-in-out infinite;
+}
+
+.captcha-card-tilt-1 {
+  animation: captchaCardTilt1 0.65s ease-in-out infinite;
+}
+
+.captcha-card-tilt-2 {
+  animation: captchaCardTilt2 0.65s ease-in-out infinite;
+}
+
+.captcha-card-tilt-3 {
+  animation: captchaCardTilt3 0.65s ease-in-out infinite;
+}
+
+.captcha-compact-square {
+  animation: compactSquareSpin 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.captcha-success-square-main {
+  animation: successSquarePop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.captcha-nested-ring-1 {
+  animation: nestedSquareRing1 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.captcha-nested-ring-2 {
+  animation: nestedSquareRing2 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.captcha-nested-ring-3 {
+  animation: nestedSquareRing3 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.captcha-particle {
+  animation: particleFloatGlow 2.2s ease-in-out infinite;
+}
+
+.captcha-check-stroke {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: checkmarkDraw 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards;
+}
+
+.captcha-shake {
+  animation: captchaShakeError 0.35s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .captcha-orbit-spinning,
+  .captcha-card-tilt-0,
+  .captcha-card-tilt-1,
+  .captcha-card-tilt-2,
+  .captcha-card-tilt-3,
+  .captcha-compact-square,
+  .captcha-success-square-main,
+  .captcha-nested-ring-1,
+  .captcha-nested-ring-2,
+  .captcha-nested-ring-3,
+  .captcha-particle,
+  .captcha-check-stroke,
+  .captcha-shake {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   PART 2: GLOBAL DELETE / UNDO PHYSICS ANIMATIONS (EXACT SPECIFICATION)
+   ========================================================================== */
+@keyframes deleteHighlightPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0);
+    outline: 2px solid transparent;
+  }
+  50% {
+    box-shadow: 0 0 16px 3px rgba(244, 63, 94, 0.5);
+    outline: 2px solid rgba(244, 63, 94, 0.85);
+    background-color: rgba(244, 63, 94, 0.12);
+  }
+  100% {
+    box-shadow: 0 0 12px 2px rgba(244, 63, 94, 0.4);
+    outline: 2px solid rgba(244, 63, 94, 0.75);
+    background-color: rgba(244, 63, 94, 0.08);
+  }
+}
+
+@keyframes deletePhysicalCompress {
+  0% {
+    transform: scale(1) rotate(0deg) skew(0deg, 0deg);
+    opacity: 1;
+    max-height: 500px;
+  }
+  30% {
+    transform: scale(0.9, 0.8) rotate(-1.5deg) skew(2deg, -1deg);
+    opacity: 0.95;
+  }
+  60% {
+    transform: scale(0.55, 0.4) rotate(4deg) skew(-3deg, 2deg);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(0.08, 0.08) rotate(12deg);
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    border-width: 0 !important;
+  }
+}
+
+@keyframes trashReceiveBounce {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.32) rotate(-8deg);
+    filter: drop-shadow(0 0 10px rgba(244, 63, 94, 0.8));
+  }
+  65% {
+    transform: scale(0.88) rotate(4deg);
+  }
+  85% {
+    transform: scale(1.08) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes simpleFadeOut {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.96); }
+}
+
+.item-delete-highlight {
+  animation: deleteHighlightPulse 0.12s ease-out forwards;
+  pointer-events: none !important;
+}
+
+.item-delete-compress {
+  animation: deletePhysicalCompress 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards !important;
+  transform-origin: center center !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+.trash-receive-active {
+  animation: trashReceiveBounce 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards !important;
+}
+
+/* ==========================================================================
+   PART 3: SPATIAL 3D NEOMORPHIC DEPTH & HOLOGRAPHIC HUD SUITE
+   ========================================================================== */
+
+@keyframes laserScan {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes holographicShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes cyberScanVertical {
+  0% {
+    top: 0%;
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 0.3;
+  }
+  100% {
+    top: 100%;
+    opacity: 0.8;
+  }
+}
+
+@keyframes borderTraceLoop {
+  0% {
+    stroke-dashoffset: 200;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Floating 3D Data Matrix Row Elevation */
+.data-matrix-row {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.2s ease, background-color 0.2s ease;
+  transform-style: preserve-3d;
+  will-change: transform, box-shadow;
+}
+
+.data-matrix-row:hover {
+  transform: translateY(-2px) scale(1.004) translateZ(10px);
+  box-shadow: 0 10px 25px -4px rgba(6, 182, 212, 0.18), 0 2px 8px -2px rgba(15, 23, 42, 0.08);
+}
+
+.dark .data-matrix-row:hover {
+  box-shadow: 0 10px 30px -4px rgba(6, 182, 212, 0.28), 0 0 15px 1px rgba(59, 130, 246, 0.18);
+}
+
+/* Holographic Perspective Shelf & Spatial Grids for 3D Cards */
+.holographic-book-shelf,
+.hud-spatial-grid {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Sharp Reactive Corner Target Brackets (Disabled - removed corner arrow reticles) */
+.hud-target-brackets {
+  position: relative;
+}
+
+.hud-target-bracket-tr,
+.hud-target-bracket-bl,
+.hud-target-brackets::before,
+.hud-target-brackets::after {
+  display: none !important;
+}
+
+/* Carved Recessed Interior Slots for Chrono & Telemetry Readings */
+.recessed-chrono-slot {
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+  background: rgba(241, 245, 249, 0.7);
+  border: 1px solid rgba(203, 213, 225, 0.6);
+  font-variant-numeric: tabular-nums;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.dark .recessed-chrono-slot {
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+  background: rgba(3, 7, 18, 0.65);
+  border: 1px solid rgba(30, 41, 59, 0.8);
+}
+
+/* 3D Realistic Neomorphic Book Spine and Shelf Structure */
+.neomorphic-book-container {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.neomorphic-book-cover {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, filter 0.3s ease;
+}
+
+.neomorphic-book-cover:hover,
+.group:hover .neomorphic-book-cover {
+  transform: translate3d(4px, -6px, 12px);
+}
+
+/* Multi-segmented Circular Telemetry Arc Styles */
+.telemetry-arc-glow {
+  filter: drop-shadow(0 0 10px currentColor);
+}
+
+/* Cyber HUD Reticle Corner utility (Disabled) */
+.hud-corner-reticle {
+  position: relative;
+}
+.hud-corner-reticle::before,
+.hud-corner-reticle::after {
+  display: none !important;
+}
+
+/* Hyper-Reactive HUD Button with 3D Depth Press */
+.btn-hud-reactive {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-hud-reactive:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px -2px rgba(59, 130, 246, 0.4), 0 4px 12px -2px rgba(0, 0, 0, 0.2);
+}
+
+.btn-hud-reactive:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 0 10px -1px rgba(59, 130, 246, 0.3);
+}
+
+/* ══════ Material 3 Navigation Rail Item & Micro-Interactions ══════ */
+.hud-nav-item {
+  position: relative;
+  border-radius: 9999px !important;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.hud-nav-item:hover {
+  background-color: #e2ebf8;
+  color: #041e49;
+}
+
+.dark .hud-nav-item:hover {
+  background-color: #232938;
+  color: #e2e8f0;
+}
+
+.hud-nav-item.is-active {
+  background: #d3e3fd !important;
+  color: #041e49 !important;
+  border: 1px solid #c2d7fa !important;
+  box-shadow: none !important;
+}
+
+.hud-nav-item.is-active span {
+  color: #041e49 !important;
+  font-weight: 700 !important;
+}
+
+.dark .hud-nav-item.is-active {
+  background: #004a77 !important;
+  color: #c2e7ff !important;
+  border: 1px solid #0b57d0 !important;
+  box-shadow: none !important;
+}
+
+.dark .hud-nav-item.is-active span {
+  color: #c2e7ff !important;
+}
+
+.hud-icon-pedestal {
+  position: relative;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  transition: transform 0.2s ease;
+}
+
+.hud-nav-item.is-active .hud-icon-pedestal,
+.dark .hud-nav-item.is-active .hud-icon-pedestal {
+  background: transparent !important;
+  color: inherit !important;
+  box-shadow: none !important;
+}
+
+/* ══════ Matte-Glass Neomorphic Spatial HUD Utilities ══════ */
+
+/* Continuous Specular Illumination Keyframes */
+@keyframes continuousSpecular {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* ==========================================================================
+   GLOBAL INDEPENDENT SIDEBAR FREEZE ENGINE & TWO-COLUMN VIEWPORT COMPOSITION
+   ========================================================================== */
+.app-viewport-layout, #app-layout-root {
+  width: 100%;
+  min-height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .app-viewport-layout, #app-layout-root {
+    height: 100vh;
+    max-height: 100vh;
+    overflow: hidden;
+  }
+  
+  .app-viewport-layout > aside, #app-layout-root > aside, aside.sidebar-hud-matrix {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    max-height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    box-sizing: border-box;
+  }
+  
+  aside.sidebar-hud-matrix::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .app-viewport-layout > main, #app-layout-root > main, main.surface-3d {
+    height: 100vh;
+    max-height: 100vh;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  .app-viewport-layout.p-2\.5 > aside,
+  .app-viewport-layout.md\:p-3\.5 > aside,
+  #app-layout-root.p-2\.5 > aside,
+  #app-layout-root.md\:p-3\.5 > aside {
+    height: calc(100vh - 1.75rem);
+    max-height: calc(100vh - 1.75rem);
+  }
+
+  .app-viewport-layout.p-2\.5 > main,
+  .app-viewport-layout.md\:p-3\.5 > main,
+  #app-layout-root.p-2\.5 > main,
+  #app-layout-root.md\:p-3\.5 > main {
+    height: calc(100vh - 1.75rem);
+    max-height: calc(100vh - 1.75rem);
+  }
+}
+
+/* Material 3 Tonal Navigation Rail Sidebar */
+.sidebar-hud-matrix {
+  background: #eff4fb;
+  box-shadow: none;
+  border: 1px solid #d8e2f3;
+  border-radius: 24px !important;
+}
+
+.dark .sidebar-hud-matrix {
+  background: #181c24;
+  box-shadow: none;
+  border: 1px solid #262c3a;
+}
+
+/* Strict Micro-Reticle Alignment Targets for Corners (Disabled) */
+.hud-micro-reticles {
+  position: relative;
+}
+
+.hud-micro-reticle-tl,
+.hud-micro-reticle-tr,
+.hud-micro-reticle-bl,
+.hud-micro-reticle-br {
+  display: none !important;
+}
+
+/* PERMANENT GLOBAL MODAL ARCHITECTURE RULE:
+   All popup dialogs, form modals, and confirmation tabs MUST use <AppModal> / <AppConfirmModal>
+   (rendered via React portal into document.body with .modal-ceiling-overlay + .modal-ceiling-plate).
+   Never use raw `fixed inset-0 flex items-center justify-center` inside <main>, because desktop
+   GPU transform (`transform: translateZ(0)` on #root, #app-layout-root, main) traps fixed elements. */
+@layer components {
+  .modal-ceiling-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background-color: rgba(2, 6, 23, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 1rem 3rem 1rem;
+  }
+
+  .modal-ceiling-plate {
+    position: relative;
+    top: 40px;
+    margin: 0 auto;
+    transform-origin: top center;
+    animation: modalCeilingDock 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    background: #ffffff;
+    border: 1px solid #dbe4f3;
+    box-shadow: 0 16px 40px -10px rgba(15, 23, 42, 0.14);
+    border-radius: 1.75rem;
+  }
+
+  .dark .modal-ceiling-plate {
+    background: #1b202b;
+    border: 1px solid #2b3446;
+    box-shadow: 0 18px 44px -8px rgba(0, 0, 0, 0.55);
+  }
+}
+
+@media screen {
+  :has(.modal-ceiling-overlay),
+  :has(#tc-modal-overlay),
+  body:has(> .modal-ceiling-overlay) main {
+    overflow: hidden !important;
+  }
+}
+
+@keyframes modalCeilingDock {
+  0% {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-delete-compress {
+    animation: simpleFadeOut 0.2s ease-out forwards !important;
+  }
+  .trash-receive-active {
+    animation: none !important;
+  }
+  .data-matrix-row:hover {
+    transform: none !important;
+  }
+  .btn-hud-reactive:hover,
+  .btn-hud-reactive:active,
+  .hud-nav-item:hover {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   PREMIUM FLUID GRADIENT WAVE & STATUS BOX ANIMATIONS
+   ========================================================================== */
+@keyframes fluidGradientWave {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.status-box-fluid-gradient {
+  background: linear-gradient(
+    120deg,
+    #ecfdf5 0%,
+    #d1fae5 25%,
+    #ccfbf1 50%,
+    #f0fdfa 75%,
+    #ecfdf5 100%
+  );
+  background-size: 250% 250%;
+  animation: fluidGradientWave 4s ease infinite;
+}
+
+.dark .status-box-fluid-gradient {
+  background: linear-gradient(
+    120deg,
+    rgba(6, 78, 59, 0.9) 0%,
+    rgba(4, 120, 87, 0.85) 25%,
+    rgba(19, 78, 74, 0.9) 50%,
+    rgba(17, 94, 89, 0.85) 75%,
+    rgba(6, 78, 59, 0.9) 100%
+  );
+  background-size: 250% 250%;
+  animation: fluidGradientWave 4s ease infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-box-fluid-gradient {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   PANJI SCAN / AI REGISTER OCR FLUID VIEWPORT & NATIVE VERTICAL SCROLL
+   ========================================================================== */
+.panji-scan-fluid-container {
+  width: 100%;
+  min-height: 100%;
+  max-height: none !important;
+  overflow-y: visible !important;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ==========================================================================
+   DYNAMIC 6-MODULE CIRCULAR ROTATING DIAGRAM ANIMATIONS
+   ========================================================================== */
+@keyframes circleDiagramSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes circleDiagramCounterSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.circle-diagram-spin {
+  animation: circleDiagramSpin 50s linear infinite;
+}
+
+.circle-diagram-counter-spin {
+  animation: circleDiagramCounterSpin 50s linear infinite;
+}
+
+.pause-animation {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circle-diagram-spin,
+  .circle-diagram-counter-spin {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   ENHANCED CYBER-LASER NEON PULSE RING EFFECT FOR CENTRAL DASHBOARD LOGO
+   ========================================================================== */
+@keyframes cyberLaserNeonPulse {
+  0%, 100% {
+    box-shadow: 
+      0 0 15px rgba(34, 211, 238, 0.3),
+      0 0 30px rgba(6, 182, 212, 0.2),
+      inset 0 0 15px rgba(34, 211, 238, 0.2);
+    border-color: rgba(34, 211, 238, 0.4);
+  }
+  50% {
+    box-shadow: 
+      0 0 25px rgba(34, 211, 238, 0.65),
+      0 0 50px rgba(6, 182, 212, 0.4),
+      inset 0 0 22px rgba(34, 211, 238, 0.45);
+    border-color: rgba(34, 211, 238, 0.85);
+  }
+}
+
+.cyber-laser-neon-ring {
+  animation: cyberLaserNeonPulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cyber-laser-neon-ring {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   ANTI-FLICKER & COMPOSITING STABILITY ENGINE
+   ========================================================================== */
+html, body {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Prevent nested 3D perspective collisions, texture tearing, and layer thrashing on desktop fixed-viewport panels.
+   Excluded header and mobile (<768px) layout containers so sticky headers never overlap fixed modals and mobile fixed popups anchor to the viewport. */
+@media (min-width: 768px) {
+  #root, #app-layout-root, main, aside {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+  }
+}
+
+.gpu-accelerated {
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Official Google Sign-In Material Button */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  -webkit-appearance: none;
+  background-color: #ffffff;
+  background-image: none;
+  border: 1px solid #747775;
+  border-radius: 9999px;
+  box-sizing: border-box;
+  color: #1f1f1f;
+  cursor: pointer;
+  font-family: 'Roboto', 'Poppins', Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  height: 40px;
+  letter-spacing: 0.25px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 16px;
+  position: relative;
+  text-align: center;
+  transition: background-color 0.218s, border-color 0.218s, box-shadow 0.218s;
+  vertical-align: middle;
+  white-space: nowrap;
+  width: auto;
+  max-width: 400px;
+  min-width: min-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dark .gsi-material-button {
+  background-color: #131314;
+  border-color: #8e918f;
+  color: #e3e3e3;
+}
+
+.gsi-material-button .gsi-material-button-icon {
+  height: 18px;
+  margin-right: 10px;
+  min-width: 18px;
+  width: 18px;
+}
+
+.gsi-material-button .gsi-material-button-content-wrapper {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  height: 100%;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+}
+
+.gsi-material-button .gsi-material-button-contents {
+  flex-grow: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
+.gsi-material-button .gsi-material-button-state {
+  transition: opacity 0.218s;
+  bottom: 0;
+  left: 0;
+  opacity: 0;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.gsi-material-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.gsi-material-button:not(:disabled):hover {
+  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+}
+
+.gsi-material-button:not(:disabled):hover .gsi-material-button-state {
+  background-color: #303030;
+  opacity: 0.06;
+}
+
+.dark .gsi-material-button:not(:disabled):hover .gsi-material-button-state {
+  background-color: #ffffff;
+  opacity: 0.08;
+}
+
+/* ==========================================================================
+   DIGITAL SCHOLAR REGISTER INDIVIDUAL LEGAL GREEN PAGE (IMAGE-1 EXACT FORMAT)
+   ========================================================================== */
+
+.scholar-legal-page {
+  width: 210mm;
+  min-width: 780px;
+  max-width: 100%;
+  background-color: #d4ead0;
+  background-image: linear-gradient(180deg, #dcf0d8 0%, #d1e8cd 50%, #d7ecd3 100%);
+  color: #111111;
+  border: 1.5px solid #8eb688;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  padding: 18px 24px 20px 24px;
+  box-sizing: border-box;
+  font-family: 'Tiro Devanagari Hindi', 'Noto Sans Devanagari', 'Poppins', serif !important;
+  font-feature-settings: "liga" 1, "dlig" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.scholar-legal-page * {
+  font-family: 'Tiro Devanagari Hindi', 'Noto Sans Devanagari', 'Poppins', serif !important;
+}
+
+/* Times New Roman for all numerical data on Scholar Register Page (with Devanagari fallback for mixed fields) */
+.scholar-legal-page .scholar-num-tnr,
+.scholar-legal-page .scholar-num-tnr *,
+.scholar-legal-page input.scholar-num-tnr,
+.scholar-legal-page textarea.scholar-num-tnr {
+  font-family: 'Times New Roman', 'Tinos', 'Tiro Devanagari Hindi', 'Noto Sans Devanagari', serif !important;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Exact Image-1 Indian Register Table Grid (crisp top/bottom borders & vertical internal dividers) */
+.scholar-register-table {
+  width: 100%;
+  border-collapse: collapse !important;
+  border-top: 1.8px solid #111111 !important;
+  border-bottom: 1.8px solid #111111 !important;
+  background: transparent !important;
+}
+
+.scholar-register-table th,
+.scholar-register-table td {
+  border-top: 1.2px solid #111111 !important;
+  border-bottom: 1.2px solid #111111 !important;
+  border-right: 1.2px solid #111111 !important;
+  border-left: none !important;
+  color: #111111;
+  background: transparent !important;
+}
+
+.scholar-register-table th:last-child,
+.scholar-register-table td:last-child {
+  border-right: none !important;
+}
+
+/* Strict Ink Color System: Red (Scholar No & DOB numeric/words), Black (APAAR & PEN), Blue (All other details) */
+.scholar-ink-red {
+  color: #c81e1e !important;
+  font-weight: 700 !important;
+}
+
+.scholar-ink-black {
+  color: #050505 !important;
+  font-weight: 700 !important;
+}
+
+.scholar-ink-blue {
+  color: #1d4ed8 !important;
+  font-weight: 600 !important;
+}
+
+/* Clean Inline Editing Inputs on Green Legal Sheet */
+.scholar-input {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px dashed rgba(20, 83, 45, 0.55) !important;
+  border-radius: 4px !important;
+  padding: 2px 5px !important;
+  outline: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.scholar-input:focus {
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-style: solid !important;
+  border-color: #15803d !important;
+  box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.18) !important;
+}
+
+.scholar-input::placeholder {
+  color: rgba(30, 41, 59, 0.45) !important;
+  font-weight: 400 !important;
+  font-size: 11px !important;
+}
+
+@media print {
+  /* Disable translateZ(0) GPU transform layers during print to avoid pagination splits */
+  #root,
+  #app-layout-root,
+  main,
+  #student-profile-modal-overlay,
+  #student-profile-modal-overlay > div {
+    transform: none !important;
+    -webkit-transform: none !important;
+    animation: none !important;
+  }
+
+  #student-profile-modal-overlay {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+    visibility: visible !important;
+  }
+
+  #student-profile-modal-overlay > div,
+  #student-profile-modal-overlay .scholar-modal-body,
+  #student-profile-modal-overlay .scholar-modal-body > div,
+  #student-profile-modal-overlay .scholar-sheet-stage {
+    display: block !important;
+    position: static !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    visibility: visible !important;
+  }
+
+  #scholar-register-print-area {
+    visibility: visible !important;
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    width: 210mm !important;
+    min-width: 210mm !important;
+    max-width: 210mm !important;
+    height: 296mm !important;
+    min-height: 296mm !important;
+    max-height: 296mm !important;
+    margin: 0 auto !important;
+    padding: 7mm 9mm 6mm 9mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    page-break-before: avoid !important;
+    break-before: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #scholar-register-print-area .scholar-class-row {
+    height: 36px !important;
+  }
+
+  #scholar-register-print-area .scholar-footer-row {
+    margin-top: auto !important;
+    padding-top: 6px !important;
+  }
+
+  #scholar-register-print-area.scholar-print-green {
+    background-color: #d4ead0 !important;
+    background-image: linear-gradient(180deg, #dcf0d8 0%, #d1e8cd 50%, #d7ecd3 100%) !important;
+  }
+
+  #scholar-register-print-area.scholar-print-white {
+    background-color: #ffffff !important;
+    background-image: none !important;
+  }
+
+  #scholar-register-print-area * {
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #scholar-register-print-area .scholar-ink-red {
+    color: #c81e1e !important;
+  }
+
+  #scholar-register-print-area .scholar-ink-black {
+    color: #050505 !important;
+  }
+
+  #scholar-register-print-area .scholar-ink-blue {
+    color: #1d4ed8 !important;
+  }
+
+  /* Income Tax & Annual Pay Account (Sheet A & Sheet B) A4 Print Rules */
+  #income-tax-print-area,
+  #income-tax-print-area * {
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #income-tax-print-area {
+    display: block !important;
+    width: 210mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    background: #ffffff !important;
+  }
+
+  #income-tax-print-area > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  #income-tax-print-area .apa-print-sheet-wrapper {
+    transform: none !important;
+    width: 210mm !important;
+    height: 296mm !important;
+    max-height: 296mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: hidden !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  #income-tax-print-area .apa-print-sheet-wrapper:last-child {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  #income-tax-print-area .apa-sheet-a,
+  #income-tax-print-area .apa-sheet-b {
+    height: 296mm !important;
+    min-height: 296mm !important;
+    max-height: 296mm !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+}
+
+/* ==========================================================================
+   INCOME TAX & ANNUAL PAY ACCOUNT (EXACT REPLICA SHEET A & SHEET B)
+   ========================================================================== */
+
+.apa-sheet-a {
+  width: 210mm;
+  height: 296mm;
+  min-height: 296mm;
+  max-height: 296mm;
+  overflow: hidden;
+  padding: 13mm 13mm 11mm 13mm;
+  background: #ffffff;
+  color: #000000;
+  font-family: 'Times New Roman', 'Tinos', Georgia, serif !important;
+  font-size: 9.5pt;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+}
+
+.apa-sheet-a * {
+  font-family: 'Times New Roman', 'Tinos', Georgia, serif !important;
+  box-sizing: border-box;
+}
+
+.apa-a-title {
+  font-size: 15.5pt;
+  font-weight: 700;
+  font-style: italic;
+  margin-bottom: 6mm;
+  color: #000000;
+}
+
+.apa-a-meta-table {
+  border-collapse: collapse;
+  margin-bottom: 3.5mm;
+  font-size: 9.5pt;
+}
+
+.apa-a-meta-table td {
+  padding: 1.4mm 1mm;
+  vertical-align: top;
+}
+
+.apa-meta-label {
+  color: #000000;
+  white-space: nowrap;
+}
+
+.apa-meta-val {
+  color: #000000;
+  font-weight: 400;
+}
+
+.apa-ddo-cell {
+  font-size: 8.5pt;
+  line-height: 1.2;
+}
+
+.apa-a-grid {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 9.2pt;
+  border: 1px solid #a6a6a6;
+}
+
+.apa-a-grid th,
+.apa-a-grid td {
+  border: 1px solid #bfbfbf;
+  padding: 1.45mm 1.3mm;
+  color: #000000;
+  vertical-align: middle;
+  line-height: 1.25;
+}
+
+.apa-a-grid thead th {
+  font-weight: 400;
+  background: #ffffff;
+  border-bottom: 1px solid #8c8c8c;
+}
+
+.apa-a-grid thead .apa-th-group {
+  font-weight: 700;
+  font-size: 9.5pt;
+  padding: 1.4mm 1mm;
+}
+
+.apa-a-grid thead .apa-th-top,
+.apa-a-grid thead .apa-th-sub {
+  font-size: 9pt;
+  padding: 1.4mm 1mm;
+  line-height: 1.15;
+}
+
+.apa-th-vertical-wrap {
+  height: 23mm;
+  vertical-align: middle !important;
+  padding: 0 !important;
+  text-align: center;
+}
+
+.apa-vertical-box {
+  position: relative;
+  width: 100%;
+  height: 21.5mm;
+  overflow: visible;
+}
+
+.apa-vertical-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+  white-space: nowrap;
+  display: block;
+  font-size: 8.6pt;
+  line-height: 1;
+}
+
+.apa-a-grid tbody tr {
+  height: auto;
+}
+
+.apa-a-grid tbody tr.apa-total-row td {
+  font-weight: 700;
+  border-top: 1px solid #8c8c8c;
+  border-bottom: 1px solid #8c8c8c;
+}
+
+/* Sheet B: आय का गणना पत्रक (Strictly Calibrated for Single A4 Page) */
+.apa-sheet-b {
+  width: 210mm;
+  height: 296mm;
+  min-height: 296mm;
+  max-height: 296mm;
+  overflow: hidden;
+  padding: 7mm 12mm 6.5mm 12mm;
+  background: #ffffff;
+  color: #000000;
+  font-family: 'Times New Roman', 'Tinos', 'Noto Serif Devanagari', 'Tiro Devanagari Hindi', serif !important;
+  font-size: 9pt;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+}
+
+.apa-sheet-b * {
+  font-family: 'Times New Roman', 'Tinos', 'Noto Serif Devanagari', 'Tiro Devanagari Hindi', serif !important;
+  box-sizing: border-box;
+}
+
+.apa-b-top-header {
+  margin-bottom: 0.8mm;
+}
+
+.apa-b-main-title {
+  font-size: 13.8pt;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.22;
+}
+
+.apa-b-regime-label {
+  font-size: 11pt;
+  font-weight: 700;
+  font-style: italic;
+  text-decoration: underline;
+  line-height: 1.22;
+}
+
+.apa-b-fy-subtitle {
+  font-size: 11.2pt;
+  font-weight: 600;
+  margin-bottom: 1.8mm;
+  line-height: 1.22;
+}
+
+.apa-b-table {
+  border-collapse: collapse;
+  width: 100%;
+  border: 1px solid #8c8c8c;
+  font-size: 8.6pt;
+}
+
+.apa-b-table td {
+  border: 1px solid #b5b5b5;
+  padding: 0.65mm 1.3mm;
+  color: #000000;
+  vertical-align: middle;
+  height: auto;
+  line-height: 1.22;
+}
+
+.apa-b-meta-lbl {
+  font-size: 8.8pt;
+}
+
+.apa-b-meta-val {
+  font-size: 8.8pt;
+}
+
+.apa-b-meta-val-bold {
+  font-size: 9.2pt;
+  font-weight: 700;
+}
+
+.apa-b-inline-sep {
+  border-left: 1px solid #b5b5b5;
+  padding: 0 2mm;
+  margin-left: 2mm;
+  font-size: 8.8pt;
+}
+
+.apa-b-col-head td {
+  font-size: 8.8pt;
+  border-top: 1px solid #8c8c8c;
+  border-bottom: 1px solid #8c8c8c;
+  padding: 0.75mm 1mm;
+}
+
+.apa-b-bg-grey {
+  background-color: #d9d9d9 !important;
+}
+
+.apa-b-bg-purple {
+  background-color: #d3c2e3 !important;
+}
+
+.apa-b-bg-yellow {
+  background-color: #ffff00 !important;
+}
+
+.apa-b-yellow-cell {
+  padding: 0.8mm 1.2mm !important;
+}
+
+.apa-b-rebate-title {
+  font-size: 8.8pt;
+  font-weight: 700;
+  font-style: italic;
+  text-decoration: underline;
+  line-height: 1.2;
+}
+
+.apa-b-rebate-note {
+  font-size: 7.4pt;
+  line-height: 1.22;
+  margin-top: 0.6mm;
+}
+
+.apa-b-rebate-sub {
+  font-size: 7.2pt;
+  line-height: 1.18;
+  margin-top: 0.4mm;
+}
+
+.apa-b-tds-head {
+  font-size: 8.6pt;
+  line-height: 1.2;
+}
+
+.apa-b-tds-label {
+  font-size: 7.6pt !important;
+  line-height: 1.22 !important;
+  padding: 0.7mm 1mm !important;
+}
+
+.apa-b-declaration {
+  margin-top: 2.5mm;
+  font-size: 9pt;
+  line-height: 1.32;
+}
+
+.apa-b-decl-line {
+  padding-left: 3mm;
+}
+
+.apa-b-sign-row {
+  margin-top: 6mm;
+  padding-left: 3mm;
+  font-size: 9.4pt;
+}
+
+.apa-sheet-footer {
+  margin-top: auto;
+  padding-top: 3mm;
+  width: 100%;
+}
+
+.apa-sheet-b .apa-sheet-footer {
+  margin-top: 5mm;
+  padding-top: 0;
+}
+
+.apa-footer-left {
+  width: 38%;
+  font-size: 8.8pt;
+  font-style: italic;
+  font-family: 'Calibri', 'Arial', 'Poppins', sans-serif !important;
+}
+
+.apa-footer-center {
+  width: 24%;
+  text-align: center;
+  font-size: 11pt;
+  font-weight: 700;
+  font-family: 'Calibri', 'Arial', 'Poppins', sans-serif !important;
+}
+
+.apa-footer-right {
+  width: 38%;
+}
+
+

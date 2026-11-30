@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Authoritative student admission and scholar register record synchronized in real time across all devices and browsers.",
+      "type": "object",
+      "properties": {
+        "localId": { "type": "number", "description": "Optional numeric local identifier for UI sorting/selection compatibility." },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fatherName": { "type": "string", "maxLength": 200 },
+        "motherName": { "type": "string", "maxLength": 200 },
+        "admissionDate": { "type": "string", "maxLength": 40 },
+        "className": { "type": "string", "maxLength": 60 },
+        "section": { "type": "string", "maxLength": 30 },
+        "rollNumber": { "type": "string", "maxLength": 60 },
+        "scholarNo": { "type": "string", "maxLength": 60 },
+        "dob": { "type": "string", "maxLength": 40 },
+        "gender": { "type": "string", "maxLength": 30 },
+        "mobile": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 500 },
+        "tcIssueDate": { "type": "string", "maxLength": 40 },
+        "samagraId": { "type": "string", "maxLength": 40 },
+        "penNumber": { "type": "string", "maxLength": 40 },
+        "apaarId": { "type": "string", "maxLength": 40 },
+        "religion": { "type": "string", "maxLength": 80 },
+        "caste": { "type": "string", "maxLength": 100 },
+        "subCaste": { "type": "string", "maxLength": 100 },
+        "lastClassStudy": { "type": "string", "maxLength": 60 },
+        "lastClassYear": { "type": "string", "maxLength": 40 },
+        "lastClassResult": { "type": "string", "maxLength": 60 },
+        "isTcGenerated": { "type": "boolean" },
+        "tcGeneratedAt": { "type": "number" },
+        "generatedTcDetails": { "type": "object" },
+        "remarks": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "ownerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "allowedEmails": { "type": "array", "description": "Bounded list (<=10) of verified staff emails permitted to read/update." },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentName",
+        "className",
+        "createdAt",
+        "updatedAt",
+        "ownerEmail",
+        "allowedEmails",
+        "createdByUid",
+        "updatedByUid",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "StudentRegister": {
+      "title": "StudentRegister",
+      "description": "Physical scholar register book configuration with numeric scholar ranges.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "registerNumber": { "type": "number" },
+        "scholarFrom": { "type": "number" },
+        "scholarTo": { "type": "number" },
+        "description": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "number" },
+        "ownerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "allowedEmails": { "type": "array" },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "registerNumber",
+        "scholarFrom",
+        "scholarTo",
+        "status",
+        "ownerEmail",
+        "allowedEmails",
+        "createdByUid",
+        "updatedByUid",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "PortalUser": {
+      "title": "PortalUser",
+      "description": "School portal operator/admin account synchronized across devices.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "maxLength": 160 },
+        "passwordHash": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["Admin", "Operator"] },
+        "permissions": { "type": "object" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "ownerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "allowedEmails": { "type": "array" },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "username",
+        "fullName",
+        "passwordHash",
+        "role",
+        "permissions",
+        "createdAt",
+        "ownerEmail",
+        "allowedEmails",
+        "createdByUid",
+        "updatedByUid",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "Global school configuration and cloud initialization metadata.",
+      "type": "object",
+      "properties": {
+        "schoolLogo": { "type": "string", "maxLength": 500000 },
+        "tcShowWatermark": { "type": "boolean" },
+        "cloudInitialized": { "type": "boolean" },
+        "revision": { "type": "number" },
+        "lastUpdated": { "type": "number" },
+        "ownerEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "allowedEmails": { "type": "array" },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serverCreatedAt": { "type": "string", "format": "date-time" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tcShowWatermark",
+        "cloudInitialized",
+        "revision",
+        "lastUpdated",
+        "ownerEmail",
+        "allowedEmails",
+        "createdByUid",
+        "updatedByUid",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "AdminRegistry": {
+      "title": "AdminRegistry",
+      "description": "Trusted administrator UIDs managed solely by the bootstrapped system owner.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "All school student records synchronized across every browser, device, and network."
+    },
+    "/registers/{registerId}": {
+      "schema": { "$ref": "#/entities/StudentRegister" },
+      "description": "Scholar register book ranges and statuses."
+    },
+    "/app_users/{userId}": {
+      "schema": { "$ref": "#/entities/PortalUser" },
+      "description": "Portal login accounts and permissions."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSettings" },
+      "description": "Global school logo, TC watermark preference, revision, and cloudInitialized state."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRegistry" },
+      "description": "Trusted admin UID registry."
+    }
+  }
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>शासकीय मॉडल उच्चतर माध्यमिक विद्यालय, धार (म.प्र.) | Student Management System (SMS)</title>
+    <meta name="description" content="शासकीय मॉडल उच्चतर माध्यमिक विद्यालय, धार (म.प्र.) — स्कूल शिक्षा विभाग, मध्य प्रदेश शासन | Student Management System (SMS)" />
+    <meta property="og:title" content="शासकीय मॉडल उच्चतर माध्यमिक विद्यालय, धार (म.प्र.) | Student Management System (SMS)" />
+    <meta property="og:description" content="शासकीय मॉडल उच्चतर माध्यमिक विद्यालय, धार (म.प्र.) — स्कूल शिक्षा विभाग, मध्य प्रदेश शासन | Student Management System (SMS)" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Tiro+Devanagari+Hindi:ital,wght@0,400;1,400&family=Noto+Sans+Devanagari:wght@300;400;500;600;700;800;900&family=Noto+Serif+Devanagari:wght@400;500;600;700&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Rozha+One&display=swap" rel="stylesheet">
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0b57d0" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Automated Client Version Sync, Service Worker Self-Clean & Safari-Safe Cache-Purge Mechanism
+      (function() {
+        var VERSION_SIG_KEY = 'sms_app_version_sig';
+        var RELOAD_GUARD_KEY = 'sms_version_reload_guard';
+        var initialBootTime = null;
+        var initialVersionSig = null;
+        var isReloading = false;
+
+        // Clean temporary Safari cache-busting query param (_v) from address bar without reload
+        try {
+          if (window.location && window.location.search && window.location.search.indexOf('_v=') !== -1) {
+            var cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete('_v');
+            window.history.replaceState({}, '', cleanUrl.toString());
+          }
+        } catch (e) {}
+
+        // Auto-clear all Cache Storage belonging strictly to this app's origin
+        if (typeof caches !== 'undefined' && caches.keys) {
+          caches.keys()
+            .then(function(names) {
+              return Promise.all(names.map(function(name) { return caches.delete(name); }));
+            })
+            .catch(function() {});
+        }
+
+        if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+          navigator.serviceWorker.register('/sw.js?v=10', { updateViaCache: 'none' })
+            .then(function(reg) {
+              try { reg.update(); } catch (e) {}
+              if (reg && reg.waiting) {
+                try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+              }
+            })
+            .catch(function() {});
+        }
+
+        function purgeCachesAndReload(targetSig) {
+          if (isReloading) return;
+          try {
+            var guardRaw = sessionStorage.getItem(RELOAD_GUARD_KEY);
+            if (guardRaw) {
+              var guard = JSON.parse(guardRaw);
+              if (guard && guard.sig === targetSig && (Date.now() - guard.ts) < 30000) {
+                return;
+              }
+            }
+            sessionStorage.setItem(RELOAD_GUARD_KEY, JSON.stringify({ sig: targetSig, ts: Date.now() }));
+            localStorage.setItem(VERSION_SIG_KEY, targetSig);
+          } catch (e) {}
+
+          isReloading = true;
+          // Safari-proof hard reload: cache-busting query param bypasses WebKit/Safari aggressive HTML disk cache
+          var doHardReload = function() {
+            try {
+              var nextUrl = new URL(window.location.href);
+              nextUrl.searchParams.set('_v', String(Date.now()));
+              window.location.replace(nextUrl.toString());
+            } catch (e) {
+              window.location.reload();
+            }
+          };
+
+          if (typeof caches !== 'undefined' && caches.keys) {
+            caches.keys()
+              .then(function(names) {
+                return Promise.all(names.map(function(name) { return caches.delete(name); }));
+              })
+              .then(doHardReload)
+              .catch(doHardReload);
+          } else {
+            doHardReload();
+          }
+        }
+
+        function checkVersion() {
+          if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+          try {
+            fetch('/api/version?_t=' + Date.now(), {
+              cache: 'no-store',
+              headers: {
+                'Cache-Control': 'no-cache, no-store, must-revalidate',
+                'Pragma': 'no-cache'
+              }
+            })
+              .then(function(res) {
+                if (!res.ok) throw new Error('Network response error');
+                return res.json();
+              })
+              .then(function(data) {
+                if (!data) return;
+                var serverSig = String(data.version || '') + '_' + String(data.buildNumber || '');
+                var currentToken = String(data.buildTime || '') + (data.buildNumber ? ('_' + data.buildNumber) : '');
+                try {
+                  sessionStorage.setItem('sms_app_build_time', currentToken);
+                } catch (e) {}
+
+                var storedSig = null;
+                try {
+                  storedSig = localStorage.getItem(VERSION_SIG_KEY);
+                } catch (e) {}
+
+                if (initialVersionSig === null) {
+                  initialVersionSig = serverSig;
+                  initialBootTime = data.buildTime || null;
+                  if (storedSig && storedSig !== serverSig) {
+                    purgeCachesAndReload(serverSig);
+                    return;
+                  }
+                  try {
+                    localStorage.setItem(VERSION_SIG_KEY, serverSig);
+                  } catch (e) {}
+                  return;
+                }
+
+                // Mid-session server update detected (version, buildNumber, or server restart buildTime changed)
+                if (serverSig !== initialVersionSig || (data.buildTime && initialBootTime && data.buildTime !== initialBootTime)) {
+                  purgeCachesAndReload(serverSig + '_' + String(data.buildTime || ''));
+                }
+              })
+              .catch(function() {});
+          } catch (e) {}
+        }
+
+        checkVersion();
+        setInterval(checkVersion, 60000);
+        document.addEventListener('visibilitychange', function() {
+          if (document.visibilityState === 'visible') {
+            checkVersion();
+          }
+        });
+        window.addEventListener('focus', checkVersion);
+        window.addEventListener('pageshow', function(e) {
+          if (e && e.persisted) {
+            checkVersion();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
+

@@ -1,0 +1,9 @@
+{
+  "short_name": "SMS Portal",
+  "name": "Student Management System - Offline & Online Portal",
+  "start_url": "/",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "display": "standalone",
+  "orientation": "any"
+}

@@ -1,0 +1,329 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true && request.auth.token.email is string;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'skjoshi93@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptNumber(data, field) {
+      return !(field in data) || (data[field] is int || data[field] is float);
+    }
+
+    function isOptBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isValidAllowedEmails(emails) {
+      return emails is list &&
+        emails.size() >= 1 &&
+        emails.size() <= 10 &&
+        emails[0] is string &&
+        emails[0].size() >= 3 &&
+        emails[0].size() <= 160;
+    }
+
+    // Shared Single-School Workspace Document Check (supports any email or direct portal device sync)
+    function isSharedSchoolDoc(data) {
+      return data.ownerEmail is string &&
+        data.ownerEmail.size() >= 3 &&
+        data.ownerEmail.size() <= 160 &&
+        isValidAllowedEmails(data.allowedEmails);
+    }
+
+    function hasValidAuditOnCreate(data) {
+      return data.ownerEmail is string &&
+        data.ownerEmail.size() >= 3 &&
+        data.ownerEmail.size() <= 160 &&
+        isValidAllowedEmails(data.allowedEmails) &&
+        isValidId(data.createdByUid) &&
+        isValidId(data.updatedByUid) &&
+        data.createdByUid == data.updatedByUid &&
+        data.serverCreatedAt == request.time &&
+        data.serverUpdatedAt == request.time;
+    }
+
+    function hasValidAuditOnUpdate(data, prev) {
+      return data.ownerEmail == prev.ownerEmail &&
+        data.createdByUid == prev.createdByUid &&
+        data.serverCreatedAt == prev.serverCreatedAt &&
+        isValidId(data.updatedByUid) &&
+        data.serverUpdatedAt == request.time &&
+        isValidAllowedEmails(data.allowedEmails);
+    }
+
+    // =========================================================================
+    // Validation Blueprints
+    // =========================================================================
+    function isValidStudent(data) {
+      return data.keys().hasAll([
+          'studentName', 'className', 'createdAt', 'updatedAt',
+          'ownerEmail', 'allowedEmails', 'createdByUid', 'updatedByUid',
+          'serverCreatedAt', 'serverUpdatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'localId', 'studentName', 'fatherName', 'motherName', 'admissionDate',
+          'className', 'section', 'rollNumber', 'scholarNo', 'dob', 'gender',
+          'mobile', 'address', 'tcIssueDate', 'samagraId', 'penNumber', 'apaarId',
+          'religion', 'caste', 'subCaste', 'lastClassStudy', 'lastClassYear',
+          'lastClassResult', 'isTcGenerated', 'tcGeneratedAt', 'generatedTcDetails',
+          'remarks', 'createdAt', 'updatedAt',
+          'ownerEmail', 'allowedEmails', 'createdByUid', 'updatedByUid',
+          'serverCreatedAt', 'serverUpdatedAt'
+        ]) &&
+        data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 200 &&
+        data.className is string && data.className.size() <= 60 &&
+        (data.createdAt is int || data.createdAt is float) &&
+        (data.updatedAt is int || data.updatedAt is float) &&
+        isOptNumber(data, 'localId') &&
+        isOptString(data, 'fatherName', 200) &&
+        isOptString(data, 'motherName', 200) &&
+        isOptString(data, 'admissionDate', 40) &&
+        isOptString(data, 'section', 30) &&
+        isOptString(data, 'rollNumber', 60) &&
+        isOptString(data, 'scholarNo', 60) &&
+        isOptString(data, 'dob', 40) &&
+        isOptString(data, 'gender', 30) &&
+        isOptString(data, 'mobile', 30) &&
+        isOptString(data, 'address', 500) &&
+        isOptString(data, 'tcIssueDate', 40) &&
+        isOptString(data, 'samagraId', 40) &&
+        isOptString(data, 'penNumber', 40) &&
+        isOptString(data, 'apaarId', 40) &&
+        isOptString(data, 'religion', 80) &&
+        isOptString(data, 'caste', 100) &&
+        isOptString(data, 'subCaste', 100) &&
+        isOptString(data, 'lastClassStudy', 60) &&
+        isOptString(data, 'lastClassYear', 40) &&
+        isOptString(data, 'lastClassResult', 60) &&
+        isOptBool(data, 'isTcGenerated') &&
+        isOptNumber(data, 'tcGeneratedAt') &&
+        (!('generatedTcDetails' in data) || (data.generatedTcDetails is map && data.generatedTcDetails.size() <= 60)) &&
+        isOptString(data, 'remarks', 1000) &&
+        data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 160 &&
+        isValidAllowedEmails(data.allowedEmails) &&
+        isValidId(data.createdByUid) &&
+        isValidId(data.updatedByUid) &&
+        data.serverCreatedAt is timestamp &&
+        data.serverUpdatedAt is timestamp;
+    }
+
+    function isValidRegister(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'registerNumber', 'scholarFrom', 'scholarTo', 'status',
+          'ownerEmail', 'allowedEmails', 'createdByUid', 'updatedByUid',
+          'serverCreatedAt', 'serverUpdatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'registerNumber', 'scholarFrom', 'scholarTo', 'description',
+          'status', 'createdAt',
+          'ownerEmail', 'allowedEmails', 'createdByUid', 'updatedByUid',
+          'serverCreatedAt', 'serverUpdatedAt'
+        ]) &&
+        isValidId(data.id) && data.id.size() <= 64 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        (data.registerNumber is int || data.registerNumber is float) &&
+        (data.scholarFrom is int || data.scholarFrom is float) &&
+        (data.scholarTo is int || data.scholarTo is float) &&
+        data.status in ['active', 'inactive'] &&
+        isOptString(data, 'description', 300) &&
+        isOptNumber(data, 'createdAt') &&
+        data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 160 &&
+        isValidAllowedEmails(data.allowedEmails) &&
+        isValidId(data.createdByUid) &&
+        isValidId(data.updatedByUid) &&
+        data.serverCreatedAt is timestamp &&
+        data.serverUpdatedAt is timestamp;
+    }
+
+    function isValidPortalUser(data) {
+      return data.keys().hasAll([
+          'id', 'username', 'fullName', 'passwordHash', 'role', 'permissions', 'createdAt',
+          'ownerEmail', 'allowedEmails', 'createdByUid', 'updatedByUid',
+          'serverCreatedAt', 'serverUpdatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'username', 'fullName', 'email', 'passwordHash', 'role', 'permissions',
+          'createdAt', 'updatedAt',
+          'ownerEmail', 'allowedEmails', 'createdByUid', 'updatedByUid',
+          'serverCreatedAt', 'serverUpdatedAt'
+        ]) &&
+        isValidId(data.id) && data.id.size() <= 64 &&
+        data.username is string && data.username.size() >= 1 && data.username.size() <= 80 &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 160 &&
+        isOptString(data, 'email', 160) &&
+        data.passwordHash is string && data.passwordHash.size() >= 1 && data.passwordHash.size() <= 200 &&
+        data.role in ['Admin', 'Operator'] &&
+        data.permissions is map && data.permissions.size() <= 30 &&
+        (data.createdAt is int || data.createdAt is float) &&
+        isOptNumber(data, 'updatedAt') &&
+        data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 160 &&
+        isValidAllowedEmails(data.allowedEmails) &&
+        isValidId(data.createdByUid) &&
+        isValidId(data.updatedByUid) &&
+        data.serverCreatedAt is timestamp &&
+        data.serverUpdatedAt is timestamp;
+    }
+
+    function isValidSchoolSettings(data) {
+      return data.keys().hasAll([
+          'tcShowWatermark', 'cloudInitialized', 'revision', 'lastUpdated',
+          'ownerEmail', 'allowedEmails', 'createdByUid', 'updatedByUid',
+          'serverCreatedAt', 'serverUpdatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'schoolLogo', 'tcShowWatermark', 'cloudInitialized', 'revision', 'lastUpdated',
+          'ownerEmail', 'allowedEmails', 'createdByUid', 'updatedByUid',
+          'serverCreatedAt', 'serverUpdatedAt'
+        ]) &&
+        isOptString(data, 'schoolLogo', 500000) &&
+        data.tcShowWatermark is bool &&
+        data.cloudInitialized is bool &&
+        (data.revision is int || data.revision is float) &&
+        (data.lastUpdated is int || data.lastUpdated is float) &&
+        data.ownerEmail is string && data.ownerEmail.size() >= 3 && data.ownerEmail.size() <= 160 &&
+        isValidAllowedEmails(data.allowedEmails) &&
+        isValidId(data.createdByUid) &&
+        isValidId(data.updatedByUid) &&
+        data.serverCreatedAt is timestamp &&
+        data.serverUpdatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Rules (Shared Single-School Cloud Workspace — No Per-Device Google Login Required)
+    // =========================================================================
+
+    // Connectivity probe for startup testConnection()
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    // Trusted Admins Registry (strictly restricted to bootstrapped owner)
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (request.auth.uid == uid || isBootstrappedAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin() && isValidId(uid) &&
+        incoming().keys().hasAll(['email', 'role', 'createdAt']) &&
+        incoming().keys().hasOnly(['email', 'role', 'createdAt']) &&
+        incoming().email is string && incoming().email.size() <= 160 &&
+        incoming().role == 'admin' &&
+        incoming().createdAt == request.time;
+      allow update: if isBootstrappedAdmin() && isValidId(uid) &&
+        incoming().keys().hasAll(['email', 'role', 'createdAt']) &&
+        incoming().keys().hasOnly(['email', 'role', 'createdAt']) &&
+        incoming().email is string && incoming().email.size() <= 160 &&
+        incoming().role == 'admin' &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email']);
+      allow delete: if isBootstrappedAdmin() && isValidId(uid);
+    }
+
+    // Authoritative Student Records (Shared School Database across all devices & any email)
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && (resource == null || isSharedSchoolDoc(existing()));
+      allow list: if existing().ownerEmail > '';
+      allow create: if isValidId(studentId) &&
+        isValidStudent(incoming()) &&
+        hasValidAuditOnCreate(incoming());
+      allow update: if isValidId(studentId) &&
+        isValidStudent(incoming()) &&
+        hasValidAuditOnUpdate(incoming(), existing()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'localId', 'studentName', 'fatherName', 'motherName', 'admissionDate',
+          'className', 'section', 'rollNumber', 'scholarNo', 'dob', 'gender',
+          'mobile', 'address', 'tcIssueDate', 'samagraId', 'penNumber', 'apaarId',
+          'religion', 'caste', 'subCaste', 'lastClassStudy', 'lastClassYear',
+          'lastClassResult', 'isTcGenerated', 'tcGeneratedAt', 'generatedTcDetails',
+          'remarks', 'updatedAt', 'allowedEmails', 'updatedByUid', 'serverUpdatedAt'
+        ]);
+      allow delete: if isValidId(studentId) && isSharedSchoolDoc(existing());
+    }
+
+    // Scholar Register Books (Shared School Database across all devices & any email)
+    match /registers/{registerId} {
+      allow get: if isValidId(registerId) && (resource == null || isSharedSchoolDoc(existing()));
+      allow list: if existing().ownerEmail > '';
+      allow create: if isValidId(registerId) &&
+        isValidRegister(incoming()) &&
+        hasValidAuditOnCreate(incoming());
+      allow update: if isValidId(registerId) &&
+        isValidRegister(incoming()) &&
+        hasValidAuditOnUpdate(incoming(), existing()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'id', 'name', 'registerNumber', 'scholarFrom', 'scholarTo', 'description',
+          'status', 'allowedEmails', 'updatedByUid', 'serverUpdatedAt'
+        ]);
+      allow delete: if isValidId(registerId) && isSharedSchoolDoc(existing());
+    }
+
+    // Portal Users (Shared School Portal Accounts synced across all devices)
+    match /app_users/{userId} {
+      allow get: if isValidId(userId) && (resource == null || isSharedSchoolDoc(existing()));
+      allow list: if existing().ownerEmail > '';
+      allow create: if isValidId(userId) &&
+        isValidPortalUser(incoming()) &&
+        hasValidAuditOnCreate(incoming());
+      allow update: if isValidId(userId) &&
+        isValidPortalUser(incoming()) &&
+        hasValidAuditOnUpdate(incoming(), existing()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'fullName', 'email', 'passwordHash', 'role', 'permissions',
+          'updatedAt', 'allowedEmails', 'updatedByUid', 'serverUpdatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isSharedSchoolDoc(existing());
+    }
+
+    // Global School Settings (Shared Single 'global' document across all devices & any email)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'global' && (resource == null || isSharedSchoolDoc(existing()));
+      allow list: if existing().ownerEmail > '';
+      allow create: if isValidId(settingId) &&
+        settingId == 'global' &&
+        isValidSchoolSettings(incoming()) &&
+        hasValidAuditOnCreate(incoming());
+      allow update: if isValidId(settingId) &&
+        settingId == 'global' &&
+        isValidSchoolSettings(incoming()) &&
+        hasValidAuditOnUpdate(incoming(), existing()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'schoolLogo', 'tcShowWatermark', 'cloudInitialized', 'revision', 'lastUpdated',
+          'allowedEmails', 'updatedByUid', 'serverUpdatedAt'
+        ]);
+      allow delete: if isBootstrappedAdmin() && isValidId(settingId);
+    }
+  }
+}

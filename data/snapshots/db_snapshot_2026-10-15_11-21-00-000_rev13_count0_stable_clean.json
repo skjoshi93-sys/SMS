@@ -1,0 +1,45 @@
+{
+  "students": [],
+  "backups": [],
+  "users": [
+    {
+      "id": "admin",
+      "username": "admin",
+      "fullName": "Developer",
+      "passwordHash": "Mahera@786",
+      "role": "Admin",
+      "permissions": {
+        "canAddStudent": true,
+        "canEditStudent": true,
+        "canDeleteStudent": true,
+        "canGenerateTC": true,
+        "canManageUsers": true,
+        "canBackupRestore": true
+      },
+      "createdAt": 1700000000000,
+      "updatedAt": 1700000000000
+    },
+    {
+      "id": "operator",
+      "username": "CF8952",
+      "fullName": "स्कॉलर प्रभार (Operator)",
+      "passwordHash": "Mahera@786",
+      "role": "Operator",
+      "permissions": {
+        "canAddStudent": true,
+        "canEditStudent": true,
+        "canDeleteStudent": false,
+        "canGenerateTC": true,
+        "canManageUsers": false,
+        "canBackupRestore": false
+      },
+      "createdAt": 1700000000000,
+      "updatedAt": 1700000000000
+    }
+  ],
+  "schoolLogo": "",
+  "tcShowWatermark": true,
+  "studentRegisters": "[{\"id\":\"reg-1\",\"name\":\"Register 1\",\"registerNumber\":1,\"scholarFrom\":1,\"scholarTo\":266,\"description\":\"Scholar Nos. 001 - 266\",\"status\":\"active\",\"createdAt\":1700000000000},{\"id\":\"reg-2\",\"name\":\"Register 2\",\"registerNumber\":2,\"scholarFrom\":267,\"scholarTo\":550,\"description\":\"Scholar Nos. 267 - 550\",\"status\":\"active\",\"createdAt\":1700000000001},{\"id\":\"reg-3\",\"name\":\"Register 3\",\"registerNumber\":3,\"scholarFrom\":551,\"scholarTo\":1210,\"description\":\"Scholar Nos. 551 - 1210\",\"status\":\"active\",\"createdAt\":1700000000002},{\"id\":\"reg-4\",\"name\":\"Register 4\",\"registerNumber\":4,\"scholarFrom\":1211,\"scholarTo\":1871,\"description\":\"Scholar Nos. 1211 - 1871\",\"status\":\"active\",\"createdAt\":1700000000003},{\"id\":\"reg-5\",\"name\":\"Register 5\",\"registerNumber\":5,\"scholarFrom\":1872,\"scholarTo\":2528,\"description\":\"Scholar Nos. 1872 - 2528\",\"status\":\"active\",\"createdAt\":1700000000004},{\"id\":\"reg-6\",\"name\":\"Register 6\",\"registerNumber\":6,\"scholarFrom\":2529,\"scholarTo\":99999,\"description\":\"Scholar Nos. 2529 - Current Running\",\"status\":\"active\",\"createdAt\":1700000000005}]",
+  "lastUpdated": 1792043460000,
+  "revision": 13
+}
