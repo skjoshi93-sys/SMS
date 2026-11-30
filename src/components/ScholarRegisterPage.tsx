@@ -123,6 +123,34 @@ function detectRomanClassIndex(className?: string): number {
   return -1;
 }
 
+function toRomanClassLabel(rawClass?: string | null): string {
+  if (!rawClass) return '';
+  let str = String(rawClass)
+    .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966))
+    .trim();
+  if (!str) return '';
+
+  // Remove any trailing section suffix such as "(A)", "(B)", "(Sec A)", etc.
+  str = str.replace(/\s*\(\s*(?:sec(?:tion)?\s*)?[A-Za-z]\s*\)\s*$/i, '').trim();
+  if (!str) return '';
+
+  const lower = str.toLowerCase();
+  if (/(?<!\d)12(?!\d)|\b12th\b|\bxii\b|बारहवीं|बारहवी|द्वादश|\btwelfth\b/.test(lower)) return 'XII';
+  if (/(?<!\d)11(?!\d)|\b11th\b|\bxi\b|ग्यारहवीं|ग्यारहवी|एकादश|\beleventh\b/.test(lower)) return 'XI';
+  if (/(?<!\d)10(?!\d)|\b10th\b|\bx\b|दसवीं|दसवी|दशम|\btenth\b/.test(lower)) return 'X';
+  if (/(?<!\d)9(?!\d)|\b9th\b|\bix\b|नौवीं|नौवी|नवीं|नवी|नवमी|\bninth\b/.test(lower)) return 'IX';
+  if (/(?<!\d)8(?!\d)|\b8th\b|\bviii\b|आठवीं|आठवी|अष्टम|\beighth\b/.test(lower)) return 'VIII';
+  if (/(?<!\d)7(?!\d)|\b7th\b|\bvii\b|सातवीं|सातवी|सप्तम|\bseventh\b/.test(lower)) return 'VII';
+  if (/(?<!\d)6(?!\d)|\b6th\b|\bvi\b|छठी|छठवीं|छठवी|छटी|षष्ठम|\bsixth\b/.test(lower)) return 'VI';
+  if (/(?<!\d)5(?!\d)|\b5th\b|\bv\b|पांचवीं|पाँचवीं|पांचवी|पाँचवी|पंचम|\bfifth\b/.test(lower)) return 'V';
+  if (/(?<!\d)4(?!\d)|\b4th\b|\biv\b|चौथी|चतुर्थ|\bfourth\b/.test(lower)) return 'IV';
+  if (/(?<!\d)3(?!\d)|\b3rd\b|\biii\b|तीसरी|तृतीय|\bthird\b/.test(lower)) return 'III';
+  if (/(?<!\d)2(?!\d)|\b2nd\b|\bii\b|दूसरी|द्वितीय|\bsecond\b/.test(lower)) return 'II';
+  if (/(?<!\d)1(?!\d)|\b1st\b|\bi\b|पहली|प्रथम|\bfirst\b/.test(lower)) return 'I';
+
+  return str;
+}
+
 function createEmptyClassRow(classLabel = ''): ScholarRegisterClassRow {
   return {
     classLabel,
@@ -152,14 +180,11 @@ function buildDefaultClassRows(student: Student): ScholarRegisterClassRow[] {
   const tcDateFormatted = formatDateDDMMYYYY(student.tcIssueDate);
 
   if (admIdx >= 0) {
-    if (student.section) {
-      rows[admIdx].classLabel = `${rows[admIdx].classLabel} (${student.section})`;
-    }
     if (admDateFormatted) {
       rows[admIdx].admissionDate = admDateFormatted;
     }
   } else if (student.className && student.className.trim()) {
-    rows[4].classLabel = `${student.className.trim()}${student.section ? ` (${student.section})` : ''}`;
+    rows[4].classLabel = toRomanClassLabel(student.className);
     if (admDateFormatted) rows[4].admissionDate = admDateFormatted;
   }
 
@@ -229,7 +254,7 @@ function buildPageFormState(student: Student): PageFormState {
   const savedRows =
     Array.isArray(saved.classRows) && saved.classRows.length > 0
       ? saved.classRows.map((r) => ({
-          classLabel: r.classLabel || '',
+          classLabel: toRomanClassLabel(r.classLabel),
           admissionDate: r.admissionDate || '',
           leavingDate: r.leavingDate || '',
           schoolDays: r.schoolDays || '',

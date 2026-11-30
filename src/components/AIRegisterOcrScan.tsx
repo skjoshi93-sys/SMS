@@ -5540,10 +5540,10 @@ const StudentRecordCard = React.memo<StudentRecordCardProps>(({
   const safeFatherName = currentRecord?.fatherName || DEFAULT_EXTRACTED_FIELD;
   const safeMotherName = currentRecord?.motherName || DEFAULT_EXTRACTED_FIELD;
   const safeMobile = currentRecord?.mobile || DEFAULT_EXTRACTED_FIELD;
-  const safeApaarId = currentRecord?.apaarId || DEFAULT_EXTRACTED_FIELD;
-  const safePenNumber = currentRecord?.penNumber || DEFAULT_EXTRACTED_FIELD;
   const safeAdmissionDate = currentRecord?.admissionDate || DEFAULT_EXTRACTED_FIELD;
   const safeTcIssueDate = currentRecord?.tcIssueDate || DEFAULT_EXTRACTED_FIELD;
+  const safeApaarId = currentRecord?.apaarId || DEFAULT_EXTRACTED_FIELD;
+  const safePenNumber = currentRecord?.penNumber || DEFAULT_EXTRACTED_FIELD;
   const safeClassName = currentRecord?.className || DEFAULT_EXTRACTED_FIELD;
   const safeSection = currentRecord?.section || DEFAULT_EXTRACTED_FIELD;
   const safeLastClassStudy = currentRecord?.lastClassStudy || DEFAULT_EXTRACTED_FIELD;
@@ -5677,26 +5677,8 @@ const StudentRecordCard = React.memo<StudentRecordCardProps>(({
         />
 
         <RenderFieldInput
-          key="apaarId"
-          label="12. APAAR ID (अपार आईडी)"
-          field={safeApaarId}
-          onChange={(val) => onUpdateFieldValue('apaarId', val)}
-          placeholder="0000 0000 0000"
-          maxLength={14}
-        />
-
-        <RenderFieldInput
-          key="penNumber"
-          label="13. PEN Number (पेन नंबर)"
-          field={safePenNumber}
-          onChange={(val) => onUpdateFieldValue('penNumber', val)}
-          placeholder="0000 0000 000"
-          maxLength={13}
-        />
-
-        <RenderFieldInput
           key="admissionDate"
-          label="14. Admission Date (प्रवेश दिनांक)"
+          label="12. Admission Date (प्रवेश दिनांक)"
           field={safeAdmissionDate}
           onChange={(val) => onUpdateFieldValue('admissionDate', val)}
           placeholder="DD-MM-YYYY"
@@ -5704,7 +5686,7 @@ const StudentRecordCard = React.memo<StudentRecordCardProps>(({
 
         <RenderFieldInput
           key="tcIssueDate"
-          label="15. TC Issue Date (टीसी जारी दिनांक)"
+          label="13. TC Issue Date (टीसी जारी दिनांक)"
           field={safeTcIssueDate}
           onChange={(val) => {
             onUpdateFieldValue('tcIssueDate', val);
@@ -5714,6 +5696,24 @@ const StudentRecordCard = React.memo<StudentRecordCardProps>(({
             }
           }}
           placeholder="DD-MM-YYYY"
+        />
+
+        <RenderFieldInput
+          key="apaarId"
+          label="14. APAAR ID (अपार आईडी)"
+          field={safeApaarId}
+          onChange={(val) => onUpdateFieldValue('apaarId', val)}
+          placeholder="0000 0000 0000"
+          maxLength={14}
+        />
+
+        <RenderFieldInput
+          key="penNumber"
+          label="15. PEN Number (पेन नंबर)"
+          field={safePenNumber}
+          onChange={(val) => onUpdateFieldValue('penNumber', val)}
+          placeholder="0000 0000 000"
+          maxLength={13}
         />
 
         <RenderFieldInput
