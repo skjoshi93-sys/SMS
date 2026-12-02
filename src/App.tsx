@@ -18,7 +18,7 @@ import Papa from 'papaparse';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import html2canvas from 'html2canvas';
-import { db, getChangeCounter, incrementChangeCounter, resetChangeCounter, triggerAutomaticBackup, triggerManualBackup, restoreFromBackupPayload, deleteBackupItem, wipeEntireDatabase, searchStudents, pushDatabaseToServer, pullDatabaseFromServer, checkAndSyncWithServer, ensureDefaultUsers, sanitizeUser, normalizeHindiText, normalizeHindiForSearch, normalizeClassName, migrateAndRecoverData, getStudentUniqueKey, getStudentSession, getStudentGender, getStudentCategory, addPendingDeletedKey, clearPendingDeletedKeys, recordStudentDeletionKeys, removePendingDeletedKeysForScholar, addPendingDeletedUserId, removePendingDeletedUserId, deduplicateStudentsList, extractNumericScholarNo, getStudentRegister as getStudentRegisterDB, getStudentsForRegister as getStudentsForRegisterDB, sortStudentsByScholarNo, verifyDatabaseIntegrity, addAuditLog, getAuditLogs, clearAuditLogs, isGhostOrDummyStudentRecord, DEFAULT_STUDENT_REGISTERS, parseValidStudentRegisters } from './db';
+import { db, getChangeCounter, incrementChangeCounter, resetChangeCounter, triggerAutomaticBackup, triggerManualBackup, restoreFromBackupPayload, deleteBackupItem, wipeEntireDatabase, searchStudents, pushDatabaseToServer, pullDatabaseFromServer, checkAndSyncWithServer, ensureDefaultUsers, sanitizeUser, normalizeHindiText, normalizeHindiForSearch, normalizeClassName, migrateAndRecoverData, getStudentUniqueKey, getStudentSession, getStudentGender, getStudentCategory, addPendingDeletedKey, clearPendingDeletedKeys, recordStudentDeletionKeys, removePendingDeletedKeysForScholar, addPendingDeletedUserId, removePendingDeletedUserId, deduplicateStudentsList, extractNumericScholarNo, getStudentRegister as getStudentRegisterDB, getStudentsForRegister as getStudentsForRegisterDB, sortStudentsByScholarNo, verifyDatabaseIntegrity, addAuditLog, getAuditLogs, clearAuditLogs, isGhostOrDummyStudentRecord, DEFAULT_STUDENT_REGISTERS, parseValidStudentRegisters, withDbSyncLock } from './db';
 import {
   subscribeCloudSyncStatus,
   fetchAuthenticatedSseTicket,
@@ -1242,6 +1242,13 @@ export default function App() {
     applyLogo(logoDataUrl);
   };
   const [tcStudent, setTcStudent] = useState<Student | null>(null);
+  const tcStudentRef = useRef<Student | null>(null);
+  const tcFormRef = useRef<Record<string, any>>({});
+  const tcLastSavedSnapshotRef = useRef<string>('');
+  const tcAutoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tcServerPushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tcSaveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const tcSkipNextAutoSaveRef = useRef<boolean>(false);
   const [tcPrintScale, setTcPrintScale] = useState<number>(95);
   const [tcPreviewScale, setTcPreviewScale] = useState<number>(0.72);
   const [tcModalViewMode, setTcModalViewMode] = useState<'split' | 'form' | 'preview'>('split');
@@ -1528,6 +1535,10 @@ export default function App() {
     setRegisterPrintList(null);
     setRegisterPreviewModalData(null);
     setViewingRegister(null);
+    if (tcStudentRef.current) {
+      void flushTcAutoSave(true);
+      tcStudentRef.current = null;
+    }
     setTcStudent(null);
     setShowUserModal(false);
     setEditingUser(null);
@@ -2094,13 +2105,25 @@ export default function App() {
     const handleLogoUpdate = (event: Event) => {
       const newLogo = (event as CustomEvent).detail || '';
       setSchoolLogo(newLogo);
-      setTcForm(prev => ({ ...prev, schoolLogo: newLogo }));
+      setTcForm(prev => {
+        if (prev.schoolLogo === newLogo) return prev;
+        const next = { ...prev, schoolLogo: newLogo };
+        tcSkipNextAutoSaveRef.current = true;
+        tcLastSavedSnapshotRef.current = JSON.stringify(next);
+        return next;
+      });
     };
 
     const handleWatermarkUpdate = (event: Event) => {
       const watermarkVal = Boolean((event as CustomEvent).detail);
       setTcShowWatermark(watermarkVal);
-      setTcForm(prev => ({ ...prev, showWatermark: watermarkVal }));
+      setTcForm(prev => {
+        if (prev.showWatermark === watermarkVal) return prev;
+        const next = { ...prev, showWatermark: watermarkVal };
+        tcSkipNextAutoSaveRef.current = true;
+        tcLastSavedSnapshotRef.current = JSON.stringify(next);
+        return next;
+      });
     };
 
     const handleRegistersUpdate = (event: Event) => {
@@ -3443,7 +3466,9 @@ export default function App() {
 
     const scholarNoVal = student.rollNumber || student.generatedTcDetails?.scholarNo || '';
     const matchedReg = getStudentRegister(scholarNoVal, registers);
-    const rawRegNo = matchedReg ? (matchedReg.registerNumber ? String(matchedReg.registerNumber) : matchedReg.name) : (student.generatedTcDetails?.registerNo || student.generatedTcDetails?.bookNo || '1');
+    const rawRegNo = student.generatedTcDetails?.registerNo
+      ? String(student.generatedTcDetails.registerNo)
+      : (matchedReg ? (matchedReg.registerNumber ? String(matchedReg.registerNumber) : matchedReg.name) : (student.generatedTcDetails?.bookNo || '1'));
     const registerNoVal = rawRegNo.replace(/^(Register|रजिस्टर)\s*/i, '');
     const admissionRegNoVal = student.generatedTcDetails?.admissionRegNo || scholarNoVal;
 
@@ -3452,17 +3477,32 @@ export default function App() {
     const studentApaar = (student.apaarId && student.apaarId.trim()) ? student.apaarId.trim() : '';
     const studentSamagra = (student.samagraId && student.samagraId.trim()) ? student.samagraId.trim() : '';
 
+    let initialTcForm: Record<string, any>;
     if (student.generatedTcDetails) {
-      const existingTcIssueDate = student.generatedTcDetails.tcIssueDate ? formatDateToDDMMYYYY(student.generatedTcDetails.tcIssueDate) : formattedTcDate;
-      setTcForm({
+      const existingTcIssueDate = formattedTcDate || (student.generatedTcDetails.tcIssueDate ? formatDateToDDMMYYYY(student.generatedTcDetails.tcIssueDate) : '');
+      const effectiveDob = formattedDob || formatDateToDDMMYYYY(student.generatedTcDetails.dob);
+      const effectiveAdmDate = formattedAdmDate || formatDateToDDMMYYYY(student.generatedTcDetails.admissionDate);
+      initialTcForm = {
         ...student.generatedTcDetails,
-        admissionClass: normalizeClassName(student.generatedTcDetails.admissionClass || student.className),
-        lastClass: normalizeClassName(student.generatedTcDetails.lastClass || lastClassVal),
+        admissionClass: normalizeClassName(student.className || student.generatedTcDetails.admissionClass),
+        lastClass: student.lastClassStudy
+          ? normalizeClassName(student.lastClassStudy)
+          : (student.generatedTcDetails.lastClass !== undefined
+            ? normalizeClassName(student.generatedTcDetails.lastClass)
+            : lastClassVal),
+        lastYear: student.lastClassYear || student.generatedTcDetails.lastYear || new Date().getFullYear().toString(),
         examClass: normalizeClassName(student.generatedTcDetails.examClass || lastClassVal),
+        examResult: student.lastClassResult || student.generatedTcDetails.examResult || 'उत्तीर्ण',
         registerNo: registerNoVal,
         scholarNo: scholarNoVal,
         admissionRegNo: admissionRegNoVal,
-        dobInWords: cleanDobInWords(student.generatedTcDetails.dobInWords || dobWords),
+        salutation: student.generatedTcDetails.salutation || salutation,
+        dob: effectiveDob,
+        dobInWords: cleanDobInWords(student.generatedTcDetails.dobInWords || convertDateToHindiWords(effectiveDob)),
+        admissionDate: effectiveAdmDate,
+        religion: student.religion || student.generatedTcDetails.religion || 'हिन्दू',
+        caste: student.caste || student.generatedTcDetails.caste || '',
+        subCaste: student.subCaste || student.generatedTcDetails.subCaste || '',
         schoolLogo: logoVal,
         showWatermark: savedWatermark,
         studentName: student.studentName || student.generatedTcDetails.studentName,
@@ -3473,9 +3513,9 @@ export default function App() {
         penNumber: formatPenNumber(studentPen),
         apaarId: formatApaarId(studentApaar),
         samagraId: formatSamagraId(studentSamagra)
-      });
+      };
     } else {
-      setTcForm({
+      initialTcForm = {
         schoolLogo: logoVal,
         showWatermark: savedWatermark,
         outwardNo: '',
@@ -3506,43 +3546,273 @@ export default function App() {
         penNumber: formatPenNumber(studentPen),
         apaarId: formatApaarId(studentApaar),
         samagraId: formatSamagraId(studentSamagra)
-      });
+      };
     }
+
+    tcSkipNextAutoSaveRef.current = true;
+    tcStudentRef.current = student;
+    tcFormRef.current = initialTcForm;
+    tcLastSavedSnapshotRef.current = JSON.stringify(initialTcForm);
+    setTcForm(initialTcForm);
     setTcStudent(student);
   };
 
-  const handleSaveTCRecordOnly = async () => {
-    if (!tcForm.tcIssueDate || !tcForm.tcIssueDate.trim()) {
-      triggerNotification('error', 'स्थानांतरण प्रमाण पत्र (TC) जारी करने के लिए "टीसी जारी दिनांक" (TC Issue Date) दर्ज करना अनिवार्य है।');
+  const isCompleteTcDate = (val: string): boolean => {
+    const trimmed = val.trim();
+    return /^\d{2}-\d{2}-\d{4}$/.test(trimmed) || /^\d{4}-\d{2}-\d{2}$/.test(trimmed);
+  };
+
+  const resolveTcDateForStudentDb = (rawVal: unknown, fallbackVal: string): string => {
+    const trimmed = String(rawVal ?? '').trim();
+    if (!trimmed) return '';
+    if (isCompleteTcDate(trimmed)) {
+      return parseDateToYYYYMMDD(trimmed);
+    }
+    return fallbackVal || '';
+  };
+
+  const persistTcChangesToDatabase = (
+    targetStudent: Student | null,
+    formSnapshot: Record<string, any>,
+    immediateServerPush = false
+  ): Promise<void> => {
+    if (!targetStudent || targetStudent.id === undefined || targetStudent.id === null) {
+      return Promise.resolve();
+    }
+
+    const serialized = JSON.stringify(formSnapshot);
+    if (serialized === tcLastSavedSnapshotRef.current) {
+      if (immediateServerPush && tcServerPushTimerRef.current) {
+        clearTimeout(tcServerPushTimerRef.current);
+        tcServerPushTimerRef.current = null;
+        return pushDatabaseToServer().then(() => {}).catch(console.error);
+      }
+      return Promise.resolve();
+    }
+
+    tcLastSavedSnapshotRef.current = serialized;
+    const studentId = targetStudent.id;
+
+    const runSave = async () => {
+      try {
+        const latestBase: Student =
+          (tcStudentRef.current && String(tcStudentRef.current.id) === String(studentId)
+            ? tcStudentRef.current
+            : (await db.students.get(studentId as any)) || targetStudent);
+
+        const rawScholar = String(formSnapshot.scholarNo ?? '').trim();
+        const cleanNewScholar = cleanIdValue(rawScholar);
+        const oldScholarStr = String(latestBase.rollNumber || (latestBase as any).scholarNo || '').trim();
+        const cleanOldScholar = cleanIdValue(oldScholarStr);
+
+        let effectiveScholar = oldScholarStr;
+        let scholarChangedCleanly = false;
+        if (rawScholar && cleanNewScholar) {
+          if (cleanNewScholar !== cleanOldScholar) {
+            const collidingStudent = await db.students
+              .filter(s => {
+                if (!s || s.isDeleted || isGhostOrDummyStudentRecord(s)) return false;
+                if (String(s.id) === String(studentId)) return false;
+                const eff = cleanIdValue(s.rollNumber || (s as any).scholarNo || s.generatedTcDetails?.scholarNo);
+                return eff === cleanNewScholar;
+              })
+              .first();
+            if (collidingStudent) {
+              triggerNotification(
+                'error',
+                `स्कॉलर नंबर "${rawScholar}" पहले से ${collidingStudent.studentName || 'किसी अन्य विद्यार्थी'} पर दर्ज है।`
+              );
+            } else {
+              effectiveScholar = rawScholar;
+              scholarChangedCleanly = true;
+            }
+          } else {
+            effectiveScholar = rawScholar;
+          }
+        }
+
+        const rawIssueDate = String(formSnapshot.tcIssueDate ?? '').trim();
+        const hasValidCompleteIssueDate = isCompleteTcDate(rawIssueDate);
+        const dbTcIssueDate = resolveTcDateForStudentDb(rawIssueDate, latestBase.tcIssueDate || '');
+        const safeDetailsIssueDate = !rawIssueDate
+          ? ''
+          : hasValidCompleteIssueDate
+            ? rawIssueDate
+            : (latestBase.generatedTcDetails?.tcIssueDate || (latestBase.tcIssueDate ? formatDateToDDMMYYYY(latestBase.tcIssueDate) : ''));
+        const wasAlreadyIssued = Boolean(latestBase.isTcGenerated);
+        const nextIsTcGenerated = hasValidCompleteIssueDate || wasAlreadyIssued;
+        const nextTcGeneratedAt = nextIsTcGenerated
+          ? (latestBase.tcGeneratedAt || Date.now())
+          : latestBase.tcGeneratedAt;
+
+        const nextStudentName = String(formSnapshot.studentName ?? '').trim()
+          ? normalizeHindiText(formSnapshot.studentName)
+          : latestBase.studentName;
+        const nextAdmissionClass = String(formSnapshot.admissionClass ?? '').trim()
+          ? normalizeClassName(formSnapshot.admissionClass)
+          : latestBase.className;
+
+        let nextGender = latestBase.gender || '';
+        const canonicalExistingGender = canonicalizeGender(latestBase.gender);
+        if (formSnapshot.salutation === 'कुमारी' && canonicalExistingGender !== 'Female') {
+          nextGender = 'Female';
+        } else if (formSnapshot.salutation === 'श्री' && canonicalExistingGender === 'Female') {
+          nextGender = 'Male';
+        }
+
+        const nowTs = Math.max(Date.now() + 50, Number(latestBase.updatedAt || 0) + 1);
+        const updatedRecord: Student = {
+          ...latestBase,
+          studentName: nextStudentName,
+          fatherName: normalizeHindiText(formSnapshot.fatherName ?? latestBase.fatherName ?? ''),
+          motherName: normalizeHindiText(formSnapshot.motherName ?? latestBase.motherName ?? ''),
+          gender: nextGender,
+          religion: normalizeHindiText(formSnapshot.religion ?? latestBase.religion ?? ''),
+          caste: normalizeHindiText(formSnapshot.caste ?? latestBase.caste ?? ''),
+          subCaste: normalizeHindiText(formSnapshot.subCaste ?? latestBase.subCaste ?? ''),
+          className: nextAdmissionClass,
+          admissionDate: resolveTcDateForStudentDb(formSnapshot.admissionDate, latestBase.admissionDate || ''),
+          dob: resolveTcDateForStudentDb(formSnapshot.dob, latestBase.dob || ''),
+          lastClassStudy: normalizeClassName(formSnapshot.lastClass ?? ''),
+          lastClassYear: String(formSnapshot.lastYear ?? '').trim(),
+          lastClassResult: String(formSnapshot.examResult ?? '').trim(),
+          penNumber: cleanIdValue(formSnapshot.penNumber),
+          apaarId: cleanIdValue(formSnapshot.apaarId),
+          samagraId: cleanIdValue(formSnapshot.samagraId),
+          rollNumber: effectiveScholar,
+          scholarNo: effectiveScholar,
+          tcIssueDate: dbTcIssueDate,
+          isTcGenerated: nextIsTcGenerated,
+          tcGeneratedAt: nextTcGeneratedAt,
+          generatedTcDetails: {
+            ...formSnapshot,
+            scholarNo: effectiveScholar,
+            tcIssueDate: safeDetailsIssueDate,
+            issueDate: safeDetailsIssueDate,
+          },
+          updatedAt: nowTs,
+        };
+
+        await withDbSyncLock(async () => {
+          await db.students.put(updatedRecord);
+        });
+
+        if (scholarChangedCleanly && cleanOldScholar && cleanNewScholar && cleanOldScholar !== cleanNewScholar) {
+          addPendingDeletedKey(`sch_${cleanOldScholar.toLowerCase()}`);
+          removePendingDeletedKeysForScholar(cleanNewScholar, studentId);
+        }
+
+        if (tcStudentRef.current && String(tcStudentRef.current.id) === String(studentId)) {
+          tcStudentRef.current = updatedRecord;
+        }
+
+        setAllStudents(prev => {
+          const idx = prev.findIndex(s => String(s.id) === String(studentId));
+          if (idx === -1) return sortStudentsByScholarNo([updatedRecord, ...prev]);
+          const prevScholar = String(prev[idx].rollNumber || (prev[idx] as any).scholarNo || '').trim();
+          const copy = [...prev];
+          copy[idx] = updatedRecord;
+          if (prevScholar === effectiveScholar) return copy;
+          return sortStudentsByScholarNo(copy);
+        });
+
+        setViewingStudent(prev => (prev && String(prev.id) === String(studentId) ? updatedRecord : prev));
+
+        try {
+          localStorage.setItem('sms_app_pending_push', 'true');
+          localStorage.setItem('sms_app_pending_push_at', String(Date.now()));
+          const nextCounter = getChangeCounter() + 1;
+          localStorage.setItem('student_sms_change_counter', String(nextCounter));
+          setChangesCount(nextCounter);
+        } catch {}
+
+        if (tcServerPushTimerRef.current) {
+          clearTimeout(tcServerPushTimerRef.current);
+          tcServerPushTimerRef.current = null;
+        }
+
+        if (immediateServerPush) {
+          await triggerAutomaticBackup().catch(() => {});
+          await pushDatabaseToServer().catch(console.error);
+        } else {
+          tcServerPushTimerRef.current = setTimeout(async () => {
+            tcServerPushTimerRef.current = null;
+            try {
+              await triggerAutomaticBackup();
+              await pushDatabaseToServer();
+            } catch (syncErr) {
+              console.warn('TC auto-sync deferred:', syncErr);
+            }
+          }, 850);
+        }
+      } catch (err) {
+        console.error('TC auto-save failed:', err);
+      }
+    };
+
+    tcSaveQueueRef.current = tcSaveQueueRef.current.then(runSave, runSave);
+    return tcSaveQueueRef.current;
+  };
+
+  const flushTcAutoSave = (immediateServerPush = true): Promise<void> => {
+    if (tcAutoSaveTimerRef.current) {
+      clearTimeout(tcAutoSaveTimerRef.current);
+      tcAutoSaveTimerRef.current = null;
+    }
+    const activeStudent = tcStudentRef.current;
+    const latestForm = { ...tcFormRef.current };
+    return persistTcChangesToDatabase(activeStudent, latestForm, immediateServerPush);
+  };
+
+  const handleCloseTcModal = () => {
+    void flushTcAutoSave(true);
+    tcStudentRef.current = null;
+    setTcStudent(null);
+  };
+
+  // Automatic real-time apply & auto-save for both Already Generated TC and New Generate TC
+  useEffect(() => {
+    tcFormRef.current = tcForm;
+    if (!tcStudent || !tcStudentRef.current) return;
+    if (tcSkipNextAutoSaveRef.current) {
+      tcSkipNextAutoSaveRef.current = false;
       return;
     }
-    if (tcStudent && tcStudent.id) {
-      const issueDateVal = tcForm.tcIssueDate.trim();
-      const updatedStudent: Partial<Student> = {
-        tcIssueDate: issueDateVal,
-        isTcGenerated: true,
-        tcGeneratedAt: Date.now(),
-        generatedTcDetails: { ...tcForm, tcIssueDate: issueDateVal, issueDate: issueDateVal },
-        penNumber: cleanIdValue(tcForm.penNumber),
-        apaarId: cleanIdValue(tcForm.apaarId),
-        samagraId: cleanIdValue(tcForm.samagraId) || tcStudent.samagraId || '',
-        rollNumber: tcForm.scholarNo || tcStudent.rollNumber,
-        scholarNo: tcForm.scholarNo || tcStudent.rollNumber,
-      } as Partial<Student>;
-      await db.students.update(tcStudent.id, updatedStudent);
-      await incrementChangeCounter();
-      await loadDatabase();
-      await pushDatabaseToServer();
-      triggerNotification('success', `विद्यार्थी "${tcStudent.studentName}" का TC रिकॉर्ड सफलतापूर्वक सेव हो गया है।`);
-      setTcStudent(null);
+    const serialized = JSON.stringify(tcForm);
+    if (serialized === tcLastSavedSnapshotRef.current) return;
+
+    if (tcAutoSaveTimerRef.current) {
+      clearTimeout(tcAutoSaveTimerRef.current);
     }
-  };
+    const studentSnapshot = tcStudentRef.current;
+    const formSnapshot = { ...tcForm };
+    tcAutoSaveTimerRef.current = setTimeout(() => {
+      tcAutoSaveTimerRef.current = null;
+      void persistTcChangesToDatabase(studentSnapshot, formSnapshot, false);
+    }, 450);
+  }, [tcForm, tcStudent]);
+
+  useEffect(() => {
+    return () => {
+      if (tcAutoSaveTimerRef.current) {
+        clearTimeout(tcAutoSaveTimerRef.current);
+        tcAutoSaveTimerRef.current = null;
+      }
+      if (tcServerPushTimerRef.current) {
+        clearTimeout(tcServerPushTimerRef.current);
+        tcServerPushTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const handlePrintTC = () => {
     if (!tcForm.tcIssueDate || !tcForm.tcIssueDate.trim()) {
       triggerNotification('error', 'स्थानांतरण प्रमाण पत्र (TC) प्रिंट/जारी करने के लिए "टीसी जारी दिनांक" (TC Issue Date) दर्ज करना अनिवार्य है।');
       return;
     }
+
+    // Flush any pending TC edits to local DB and Cloud SQL without blocking the synchronous window.print() gesture
+    void flushTcAutoSave(true);
 
     // Ensure TC always prints in A4 Portrait (clear any leftover landscape register print style)
     document.body.classList.remove('print-landscape-mode');
@@ -3551,7 +3821,6 @@ export default function App() {
       staleLandscapeStyle.parentNode.removeChild(staleLandscapeStyle);
     }
 
-    // Pure Print-Only Execution: NO Cloud Firestore sync, NO DB write, and NO PDF download on Print Certificate click
     let beforePrintFired = false;
     const onBeforePrint = () => {
       beforePrintFired = true;
@@ -3582,25 +3851,7 @@ export default function App() {
       triggerNotification('error', 'स्थानांतरण प्रमाण पत्र (TC) PDF बनाने के लिए "टीसी जारी दिनांक" (TC Issue Date) दर्ज करना अनिवार्य है।');
       return;
     }
-    if (tcStudent && tcStudent.id) {
-      const issueDateVal = tcForm.tcIssueDate.trim();
-      const updatedStudent: Partial<Student> = {
-        tcIssueDate: issueDateVal,
-        isTcGenerated: true,
-        tcGeneratedAt: Date.now(),
-        generatedTcDetails: { ...tcForm, tcIssueDate: issueDateVal, issueDate: issueDateVal },
-        penNumber: cleanIdValue(tcForm.penNumber),
-        apaarId: cleanIdValue(tcForm.apaarId),
-        samagraId: cleanIdValue(tcForm.samagraId) || tcStudent.samagraId || '',
-        rollNumber: tcForm.scholarNo || tcStudent.rollNumber,
-        scholarNo: tcForm.scholarNo || tcStudent.rollNumber,
-      } as Partial<Student>;
-
-      db.students.update(tcStudent.id, updatedStudent).then(async () => {
-        await incrementChangeCounter();
-        await loadDatabase();
-      }).catch(console.error);
-    }
+    await flushTcAutoSave(true);
 
     try {
       setIsGeneratingPdf(true);
@@ -3783,23 +4034,27 @@ export default function App() {
       itemType: 'Transfer Certificate',
       elementRefOrId: targetElOrId || `tc-row-${student.id}`,
       onExecuteDelete: async () => {
+        const revokeTs = Date.now() + 50;
         await db.students.update(student.id!, {
           isTcGenerated: false,
           tcIssueDate: '',
           tcGeneratedAt: undefined,
-          generatedTcDetails: undefined
+          generatedTcDetails: undefined,
+          updatedAt: revokeTs,
         });
         setAllStudents(prev => prev.map(s => s.id === student.id ? {
           ...s,
           isTcGenerated: false,
           tcIssueDate: '',
           tcGeneratedAt: undefined,
-          generatedTcDetails: undefined
+          generatedTcDetails: undefined,
+          updatedAt: revokeTs,
         } : s));
       },
       onUndo: async () => {
-        await db.students.update(student.id!, prevTcDetails);
-        setAllStudents(prev => prev.map(s => s.id === student.id ? { ...s, ...prevTcDetails } : s));
+        const undoTs = Date.now() + 50;
+        await db.students.update(student.id!, { ...prevTcDetails, updatedAt: undoTs });
+        setAllStudents(prev => prev.map(s => s.id === student.id ? { ...s, ...prevTcDetails, updatedAt: undoTs } : s));
         triggerNotification('success', `"${student.studentName}" का TC रिकॉर्ड पुनः रिस्टोर कर दिया गया।`);
       },
       onPermanentCommit: async () => {
@@ -11797,8 +12052,8 @@ export default function App() {
                     </p>
                   </div>
                   <button 
-                    onClick={() => setTcStudent(null)}
-                    className="p-1.5 hover:bg-white/10 rounded-full text-white/80 shrink-0"
+                    onClick={handleCloseTcModal}
+                    className="p-1.5 hover:bg-white/10 rounded-full text-white/80 shrink-0 cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -12512,17 +12767,10 @@ export default function App() {
                 {/* Footer Controls */}
                 <div className="px-4 py-3 sm:p-4 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap justify-end gap-2.5 sm:gap-3 shrink-0 tc-modal-footer">
                   <button
-                    onClick={() => setTcStudent(null)}
+                    onClick={handleCloseTcModal}
                     className="px-4 sm:px-5 py-2 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold cursor-pointer transition-all"
                   >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleSaveTCRecordOnly}
-                    className="px-4 sm:px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md shadow-emerald-500/10 cursor-pointer transition-all"
-                  >
-                    <CheckCircle className="w-4 h-4" />
-                    Save TC Record
+                    Close
                   </button>
                   <button
                     onClick={handlePrintTC}
