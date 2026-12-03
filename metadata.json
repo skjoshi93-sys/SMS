@@ -1,7 +1,7 @@
 {
   "name": "शासकीय मॉडल उच्चतर माध्यमिक विद्यालय, धार (म.प्र.) | Student Management System (SMS)",
   "description": "शासकीय मॉडल उच्चतर माध्यमिक विद्यालय, धार (म.प्र.) — स्कूल शिक्षा विभाग, मध्य प्रदेश शासन | Student Management System (SMS)",
-  "capabilities": [
+  "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
 }

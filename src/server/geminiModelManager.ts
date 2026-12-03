@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { GoogleGenAI } from '@google/genai';
+import { createServerGeminiClient } from './geminiClient';
 import { getEffectiveGeminiApiKey } from './geminiApiKeyHelper';
 import {
   GeminiModelInfo,
@@ -565,12 +565,7 @@ export class GeminiModelManager {
       this.logEvent('MODEL_DISCOVERY', `Starting live Google AI Studio chat model sync (force=${forceRefresh})...`, true);
 
       try {
-        const ai = new GoogleGenAI({
-          apiKey,
-          httpOptions: {
-            headers: { 'User-Agent': 'aistudio-build' }
-          }
-        });
+        const ai = createServerGeminiClient(apiKey);
 
         const response = await ai.models.list();
         const discoveredList: any[] = [];
@@ -736,10 +731,7 @@ export class GeminiModelManager {
     if (!apiKey) return true;
 
     try {
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: { headers: { 'User-Agent': 'aistudio-build' } }
-      });
+      const ai = createServerGeminiClient(apiKey);
 
       const res = await ai.models.generateContent({
         model: cleanId,

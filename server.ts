@@ -9,7 +9,8 @@ import fs from 'fs';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
-import { GoogleGenAI, Type } from '@google/genai';
+import { Type } from '@google/genai';
+import { createServerGeminiClient } from './src/server/geminiClient';
 import { geminiModelManager } from './src/server/geminiModelManager';
 import { validateGeminiConfiguration, getEffectiveGeminiApiKey } from './src/server/geminiConfigValidator';
 import { resolveAutoVersionState, getLatestPersistedVersionState } from './src/server/buildVersionTracker';
@@ -971,10 +972,7 @@ STRICT FIELD-BY-FIELD ACCURACY RULES (ALL 23 FIELDS)
       required: ['students']
     };
 
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-sms-ocr' } }
-    });
+    const ai = createServerGeminiClient(apiKey);
 
     const response = await ai.models.generateContent({
       model: activeModelId,
@@ -2547,7 +2545,7 @@ app.post('/api/income-tax/fetch-budget-rules', requireAuth, requireAdmin, async 
 
   const apiKey = getEffectiveGeminiApiKey();
   if (apiKey) {
-    const ai = new GoogleGenAI({ apiKey });
+    const ai = createServerGeminiClient(apiKey);
     const chain = geminiModelManager.resolveModelChain({ capability: 'text', mode: 'AUTO' });
     const candidateModels = Array.from(
       new Set([

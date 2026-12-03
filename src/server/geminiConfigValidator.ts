@@ -1,4 +1,4 @@
-import { GoogleGenAI } from '@google/genai';
+import { createServerGeminiClient } from './geminiClient';
 import { geminiModelManager } from './geminiModelManager';
 import { getEffectiveGeminiApiKey, maskSecret } from './geminiApiKeyHelper';
 
@@ -103,12 +103,7 @@ export async function validateGeminiConfiguration(): Promise<GeminiDiagnosticsRe
   if (apiKey) {
     const pingStart = Date.now();
     try {
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: {
-          headers: { 'User-Agent': 'aistudio-build-diagnostics' }
-        }
-      });
+      const ai = createServerGeminiClient(apiKey);
 
       // Quick minimal ping using active preferred model
       const preferredModel = geminiModelManager.getRegistryState().preferredModelId || 'gemini-4-neon';
