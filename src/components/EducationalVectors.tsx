@@ -906,4 +906,3 @@ export const IncomeTaxApaVector: React.FC<{ className?: string }> = ({ className
     </svg>
   </span>
 );
-

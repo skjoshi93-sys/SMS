@@ -6347,18 +6347,6 @@ export default function App() {
                               </a>
                             )}
 
-                            {isTabAllowedForUser('income-tax') && (
-                              <a
-                                href={createDeepLinkUrl({ tab: 'income-tax' })}
-                                draggable={false}
-                                onClick={(e) => handleTabChange('income-tax', e)}
-                                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all text-left cursor-pointer no-underline"
-                              >
-                                <IncomeTaxApaVector className="w-5 h-5 shrink-0" />
-                                <span>Income Tax &amp; APA</span>
-                              </a>
-                            )}
-
                             {isTabAllowedForUser('settings') && (
                               <a
                                 href={createDeepLinkUrl({ tab: 'settings' })}
@@ -7064,18 +7052,6 @@ export default function App() {
                               <UserPermissionsVector className="w-5 h-5 shrink-0" />
                               <span>Edit Profile</span>
                             </button>
-                          )}
-
-                          {isTabAllowedForUser('income-tax') && (
-                            <a
-                              href={createDeepLinkUrl({ tab: 'income-tax' })}
-                              draggable={false}
-                              onClick={(e) => handleTabChange('income-tax', e)}
-                              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all text-left cursor-pointer no-underline"
-                            >
-                              <IncomeTaxApaVector className="w-5 h-5 shrink-0" />
-                              <span>Income Tax &amp; APA</span>
-                            </a>
                           )}
 
                           {isTabAllowedForUser('settings') && (
